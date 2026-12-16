@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORION · Pago a proveedores</title>
+  <meta name="description" content="Maqueta funcional del flujo de pago a proveedores de ORION.">
+  <link rel="icon" href="img/ORION_favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== Iconos (sprite) ===== -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-tablero" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-bandeja" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.500 3h5L16 13h5"/></symbol>
+  <symbol id="i-historial" viewBox="0 0 24 24"><path d="M3.500 12a8.500 8.500 0 102.600-6.100L3.500 8.500"/><path d="M3.500 4v4.500H8M12 7.500V12l3 2"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1112 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20a2.200 2.200 0 004 0"/></symbol>
+  <symbol id="i-critica" viewBox="0 0 24 24"><path d="M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8z"/><path d="M12 7v6M12 16.500v.1"/></symbol>
+  <symbol id="i-advertencia" viewBox="0 0 24 24"><path d="M12 3L2 20.500h20z"/><path d="M12 10v5M12 17.500v.1"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v6M12 7.500v.1"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5 10-11"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-devolver" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.500h8l5 5v14H6z"/><path d="M14 2.500v5h5M9 13h7M9 17h5"/></symbol>
+  <symbol id="i-banco" viewBox="0 0 24 24"><path d="M3 9.500L12 4l9 5.500zM5 10v8M10 10v8M14 10v8M19 10v8M3 20.500h18"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 2.500l8 3v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10v-6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></symbol>
+  <symbol id="i-billete" viewBox="0 0 24 24"><rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/><path d="M6 9.500v5M18 9.500v5"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.500 3.500-7 8-7s7.500 2.500 8 7"/></symbol>
+  <symbol id="i-repartir" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
+  <symbol id="i-correo" viewBox="0 0 24 24"><rect x="2.500" y="5" width="19" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-reproducir" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V8a4 4 0 018 0v2.500"/></symbol>
+</svg>
+
+<!-- ===== Acceso ===== -->
+<section class="acceso" id="acceso" aria-labelledby="acceso-titulo">
+  <div class="acceso__marca">
+    <svg class="orbita" viewBox="0 0 800 800" aria-hidden="true" focusable="false">
+      <g class="orbita__anillo"><circle cx="400" cy="400" r="250"/><circle class="orbita__astro" cx="650" cy="400" r="5"/></g>
+      <g class="orbita__anillo orbita__anillo--lento"><circle cx="400" cy="400" r="370"/><circle class="orbita__astro orbita__astro--ambar" cx="400" cy="30" r="7"/><circle class="orbita__astro" cx="138" cy="662" r="4"/></g>
+      <g class="orbita__cielo"><circle cx="90" cy="120" r="3"/><circle cx="690" cy="90" r="2.500"/><circle cx="730" cy="610" r="3"/><circle cx="60" cy="560" r="2.500"/><circle cx="300" cy="60" r="2"/><circle cx="520" cy="750" r="3"/><circle cx="210" cy="300" r="2"/><circle cx="600" cy="250" r="2"/></g>
+    </svg>
+    <img class="marca" src="img/ORION_logo_negativo.svg" alt="ORION, by Kilonova Soft" width="249" height="140">
+
+    <section class="carrusel" id="carrusel" aria-roledescription="carrusel" aria-label="Qué puede hacer con ORION">
+      <div class="carrusel__vista">
+        <article class="diapositiva" aria-hidden="true">
+          <div class="escena" aria-hidden="true">
+            <span class="escena__campana"><svg class="ico" aria-hidden="true"><use href="#i-campana"/></svg><b class="cuenta cuenta--critica sonar">3</b></span>
+            <div class="mini mini--informativa"><span class="ficha"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg></span><span><strong>Quedan 30 min</strong><small>PAG-000148 · Complemento</small></span></div>
+            <div class="mini mini--advertencia"><span class="ficha"><svg class="ico" aria-hidden="true"><use href="#i-advertencia"/></svg></span><span><strong>Quedan 20 min</strong><small>Recordatorio enviado por correo</small></span></div>
+            <div class="mini mini--critica"><span class="ficha"><svg class="ico" aria-hidden="true"><use href="#i-critica"/></svg></span><span><strong>Venció el plazo</strong><small>Escalada a jefatura</small></span></div>
+          </div>
+          <h2>Alertas en tiempo real</h2>
+          <p>ORION avisa antes de que un pago se venza y escala solo cuando hace falta.</p>
+        </article>
+        <article class="diapositiva" aria-hidden="true">
+          <div class="escena" aria-hidden="true">
+            <div class="mapa">
+              <div class="mapa__carril">Registro<i style="left:74%"></i><i style="left:88%"></i></div>
+              <div class="mapa__carril">Autorización<i class="vence" style="left:44%;--d:1.6s"></i><i style="left:80%"></i></div>
+              <div class="mapa__carril">Por pagar<i class="vence" style="left:58%;--d:2.5s"></i><i style="left:92%"></i></div>
+              <b class="mapa__ahora">Ahora</b><b class="mapa__cierre">Cierre</b>
+            </div>
+          </div>
+          <h2>Cada vencimiento, a la vista</h2>
+          <p>Un mapa del día muestra qué vence primero y cuánto falta para el cierre del banco.</p>
+        </article>
+        <article class="diapositiva" aria-hidden="true">
+          <div class="escena" aria-hidden="true">
+            <div class="ruta">
+              <div class="ruta__paso" style="--d:0.4s"><span><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg></span><small>Registro</small></div>
+              <div class="ruta__paso" style="--d:1.3s"><span><svg class="ico" aria-hidden="true"><use href="#i-banco"/></svg></span><small>Complemento</small></div>
+              <div class="ruta__paso" style="--d:2.2s"><span><svg class="ico" aria-hidden="true"><use href="#i-escudo"/></svg></span><small>Dos firmas</small></div>
+              <div class="ruta__paso" style="--d:3.1s"><span><svg class="ico" aria-hidden="true"><use href="#i-billete"/></svg></span><small>Pago</small></div>
+            </div>
+          </div>
+          <h2>Dos firmas, un solo recorrido</h2>
+          <p>Cada paso lo hace una persona distinta y queda registrado quién hizo qué.</p>
+        </article>
+        <article class="diapositiva" aria-hidden="true">
+          <div class="escena" aria-hidden="true">
+            <div class="reparto">
+              <div class="reparto__fila reparto__fila--baja"><span>MR</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="reparto__fila reparto__fila--igual"><span>MC</span><i></i><i></i><i></i></div>
+              <div class="reparto__fila reparto__fila--sube"><span>DP</span><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <h2>La carga del equipo, en equilibrio</h2>
+          <p>Vea quién tiene más pendientes y reparta las operaciones en segundos.</p>
+        </article>
+      </div>
+      <div class="carrusel__controles">
+        <button type="button" data-carrusel="antes" aria-label="Anterior"><svg class="ico" aria-hidden="true"><use href="#i-atras"/></svg></button>
+        <div class="carrusel__puntos"></div>
+        <button type="button" data-carrusel="despues" aria-label="Siguiente"><svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+        <button type="button" data-carrusel="pausa" aria-label="Pausar presentación"><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="acceso__panel">
+    <form class="acceso__form" id="form-acceso" novalidate>
+      <h1 id="acceso-titulo">Bienvenido</h1>
+      <p class="texto-suave">Esta es una maqueta: elija un perfil para recorrer el flujo. No escriba contraseñas reales.</p>
+
+      <fieldset class="perfiles">
+        <legend>Entrar como</legend>
+        <label class="perfil"><input type="radio" name="perfil" value="emoreno" checked>
+          <span class="perfil__cara"><strong>Jefe de operaciones</strong><small>Ve el tablero, reasigna y autoriza</small></span></label>
+        <label class="perfil"><input type="radio" name="perfil" value="mcastro">
+          <span class="perfil__cara"><strong>Analista</strong><small>Registra, complementa y corrige</small></span></label>
+        <label class="perfil"><input type="radio" name="perfil" value="lgomez">
+          <span class="perfil__cara"><strong>Autorizadora</strong><small>Da la segunda firma</small></span></label>
+        <label class="perfil"><input type="radio" name="perfil" value="jrios">
+          <span class="perfil__cara"><strong>Tesorero</strong><small>Confirma el pago del banco</small></span></label>
+      </fieldset>
+
+      <div class="campo">
+        <label for="acc-usuario">Usuario</label>
+        <input id="acc-usuario" type="text" value="edgar.moreno" readonly aria-describedby="acc-ayuda">
+        <p class="campo__ayuda" id="acc-ayuda">Se completa según el perfil elegido.</p>
+      </div>
+      <button class="boton boton--primario boton--ancho" type="submit">Iniciar sesión <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Aplicación ===== -->
+<div class="app" id="app" hidden>
+  <a class="salto" href="#contenido">Saltar al contenido</a>
+
+  <section class="demo" aria-label="Controles de la demostración">
+    <p class="demo__etiqueta">Demo</p>
+    <label class="demo__control">Ver como <select id="demo-usuario"></select></label>
+    <p class="demo__hora">Hora simulada <strong id="demo-hora"></strong></p>
+    <div class="demo__botones">
+      <button type="button" data-act="avanzar" data-id="10">+10 min</button>
+      <button type="button" data-act="avanzar" data-id="30">+30 min</button>
+      <button type="button" data-act="conexion" aria-pressed="false">Sin conexión</button>
+      <button type="button" data-act="reiniciar">Reiniciar</button>
+    </div>
+  </section>
+
+  <nav class="riel" aria-label="Principal">
+    <!-- El logo despliega el menú al pasar el cursor; con un clic queda fijo -->
+    <button type="button" class="riel__marca" id="riel-marca" aria-expanded="false" aria-controls="riel-lista" aria-label="Desplegar menú">
+      <img class="riel__simbolo" src="img/ORION_simbolo_negativo.svg" alt="" width="70" height="70"><img class="riel__logo" src="img/ORION_logo_negativo.svg" alt="" width="249" height="140">
+    </button>
+    <ul id="riel-lista"></ul>
+    <button type="button" class="riel__salir" data-act="salir"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg><span>Salir</span></button>
+  </nav>
+
+  <!-- Barra flotante: conexión en vivo, alertas y preferencias, siempre a la vista -->
+  <header class="barra">
+    <p class="vivo" id="vivo"></p>
+    <div class="barra__acciones" id="barra-acciones"></div>
+  </header>
+
+  <main class="contenido" id="contenido" tabindex="-1"></main>
+
+  <!-- Ayudante Orión: símbolo oficial con las tres estrellas animadas. Las huellas marcan las esquinas al arrastrar -->
+  <span class="orion-destino" data-destino="si" aria-hidden="true"></span><span class="orion-destino" data-destino="sd" aria-hidden="true"></span><span class="orion-destino" data-destino="ii" aria-hidden="true"></span><span class="orion-destino" data-destino="id" aria-hidden="true"></span>
+  <aside class="orion" id="orion" data-esquina="id" aria-label="Asistente">
+    <button type="button" class="orion__boton" id="orion-boton" aria-expanded="false" aria-controls="orion-panel" aria-label="Asistente Orión" aria-describedby="orion-mover">
+      <svg viewBox="0 0 70 70" aria-hidden="true" focusable="false"><circle class="orion__anillo" cx="35" cy="35" r="26"/><g class="orion__cinturon"><circle cx="25" cy="43" r="3.400"/><circle cx="35" cy="35" r="4.400"/><circle cx="45" cy="27" r="3.400"/></g></svg>
+    </button>
+    <span class="orion__globo" aria-hidden="true">Pregúntele a Orión</span>
+    <span class="solo-lector" id="orion-mover">Use las flechas para moverlo de esquina.</span>
+    <section class="orion__panel" id="orion-panel" role="dialog" aria-labelledby="orion-titulo" hidden></section>
+  </aside>
+</div>
+
+<!-- ===== Diálogos y avisos ===== -->
+<dialog class="dialogo" id="dialogo" aria-labelledby="dlg-titulo"></dialog>
+<dialog class="dialogo dialogo--lateral" id="panel-alertas" aria-labelledby="alertas-titulo"></dialog>
+<div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+<div class="solo-lector" id="voz" role="alert"></div>
+<div class="solo-lector" id="voz-suave" role="status"></div>
+
+<script src="js/datos.js"></script>
+<script src="js/app.js"></script>
+<script src="js/acceso.js"></script>
+<script src="js/orion.js"></script>
+</body>
+</html>
