@@ -1,0 +1,17 @@
+.pie-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--orion-e3);
+}
+.ant-modal-footer .pie-detalle .ant-btn + .ant-btn {
+  margin: 0;
+}
+.pie-detalle__decision {
+  text-align: left;
+}
+@media (max-width: 48rem) {
+  .pie-detalle .ant-btn {
+    flex: 1;
+  }
+}
