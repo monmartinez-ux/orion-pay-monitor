@@ -7,7 +7,9 @@ import { llano } from '@/domain/formato';
 import { Carrusel } from './Carrusel';
 import './AccesoPage.css';
 
+const PERFIL_INICIAL = 'emoreno';
 const PERFILES = [
+  { id: 'psalazar', nombre: 'Gerencia', detalle: 'Sigue los resultados y tendencias del mes' },
   { id: 'emoreno', nombre: 'Jefe de operaciones', detalle: 'Ve el tablero, reasigna y autoriza' },
   { id: 'mcastro', nombre: 'Analista', detalle: 'Registra, complementa y corrige' },
   { id: 'lgomez', nombre: 'Autorizadora', detalle: 'Da la segunda firma' },
@@ -20,7 +22,7 @@ export function AccesoPage() {
   const { data } = useCatalogosQuery();
   const navegar = useNavigate();
   const [form] = Form.useForm<{ perfil: string }>();
-  const perfil = Form.useWatch('perfil', form) ?? PERFILES[0].id;
+  const perfil = Form.useWatch('perfil', form) ?? PERFIL_INICIAL;
   const usuario = llano(data?.usuarios[perfil]?.nombre ?? '').replace(' ', '.');
 
   return (
@@ -42,7 +44,7 @@ export function AccesoPage() {
           layout="vertical"
           className="acceso__formulario"
           requiredMark={false}
-          initialValues={{ perfil: PERFILES[0].id }}
+          initialValues={{ perfil: PERFIL_INICIAL }}
           onFinish={(v) => {
             entrar(v.perfil);
             navegar('/');

@@ -1,13 +1,30 @@
 /** Datos de demostración. Todo es ficticio. */
-import type { Etapa, Negocio, PasoCorregible, Proveedor, Usuario, UsuarioId } from '@/types/pagos';
+import type {
+  Coincidencia,
+  Etapa,
+  Negocio,
+  PasoCorregible,
+  Proveedor,
+  Usuario,
+  UsuarioId,
+} from '@/types/pagos';
 
 export const USUARIOS: Record<UsuarioId, Usuario> = {
+  psalazar: {
+    nombre: 'Patricia Salazar',
+    iniciales: 'PS',
+    rol: 'Gerencia de operaciones',
+    grupo: 'gerencia',
+    permisos: ['analizar'],
+    ultimaSesion: 'Ayer, 6:10 p. m.',
+  },
   emoreno: {
     nombre: 'Edgar Moreno',
     iniciales: 'EM',
     rol: 'Jefe de operaciones',
     grupo: 'jefe',
-    permisos: ['supervisar', 'autorizar'],
+    permisos: ['supervisar', 'configurar', 'autorizar'],
+    ultimaSesion: 'Hoy, 10:53 a. m.',
   },
   lgomez: {
     nombre: 'Laura Gómez',
@@ -15,6 +32,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Autorizadora de pagos',
     grupo: 'autoriza',
     permisos: ['autorizar'],
+    ultimaSesion: 'Hoy, 8:12 a. m.',
   },
   mcastro: {
     nombre: 'Marcela Castro',
@@ -22,6 +40,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Analista de cuentas por pagar',
     grupo: 'analista',
     permisos: ['registrar', 'complementar'],
+    ultimaSesion: 'Hoy, 7:58 a. m.',
   },
   mruiz: {
     nombre: 'Mariana Ruiz',
@@ -29,6 +48,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Analista de cuentas por pagar',
     grupo: 'analista',
     permisos: ['registrar', 'complementar'],
+    ultimaSesion: 'Hoy, 8:05 a. m.',
   },
   dpena: {
     nombre: 'Deisy Peña',
@@ -36,6 +56,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Analista de cuentas por pagar',
     grupo: 'analista',
     permisos: ['registrar', 'complementar'],
+    ultimaSesion: 'Ayer, 5:41 p. m.',
   },
   cortiz: {
     nombre: 'Carlos Ortiz',
@@ -43,6 +64,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Analista de cuentas por pagar',
     grupo: 'analista',
     permisos: ['registrar', 'complementar'],
+    ultimaSesion: 'Hoy, 8:20 a. m.',
   },
   snino: {
     nombre: 'Sofía Niño',
@@ -50,6 +72,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Analista de cuentas por pagar',
     grupo: 'analista',
     permisos: ['registrar', 'complementar'],
+    ultimaSesion: 'Ayer, 4:36 p. m.',
   },
   avelez: {
     nombre: 'Andrés Vélez',
@@ -57,6 +80,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Analista de cuentas por pagar',
     grupo: 'analista',
     permisos: ['registrar', 'complementar'],
+    ultimaSesion: 'Hoy, 7:49 a. m.',
   },
   jrios: {
     nombre: 'Julián Ríos',
@@ -64,6 +88,7 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Tesorero',
     grupo: 'tesoreria',
     permisos: ['pagar'],
+    ultimaSesion: 'Hoy, 11:30 a. m.',
   },
   nsoto: {
     nombre: 'Natalia Soto',
@@ -71,13 +96,14 @@ export const USUARIOS: Record<UsuarioId, Usuario> = {
     rol: 'Tesorera',
     grupo: 'tesoreria',
     permisos: ['pagar'],
+    ultimaSesion: 'Ayer, 3:22 p. m.',
   },
 };
 export const AUTORIZADORES: UsuarioId[] = ['emoreno', 'lgomez'];
 export const NEGOCIOS: Record<string, Negocio> = {
   'FA-1021': {
     nombre: 'Fideicomiso Torre Prado',
-    cliente: 'Constructora',
+    nit: 'NIT 830.000.021-4',
     exigeContrato: false,
     cuentas: [
       { id: 'C1', banco: 'Bancolombia', tipo: 'Corriente', num: '****4521', saldo: 850000000 },
@@ -87,14 +113,14 @@ export const NEGOCIOS: Record<string, Negocio> = {
   },
   'FI-2045': {
     nombre: 'P.A. Parque Solar La Mesa',
-    cliente: 'Energía',
+    nit: 'NIT 830.000.045-9',
     exigeContrato: true,
     cuentas: [{ id: 'C3', banco: 'BBVA', tipo: 'Corriente', num: '****3390', saldo: 18000000 }],
     centrosCosto: ['300 Operación planta', '310 Mantenimiento'],
   },
   'FG-3310': {
     nombre: 'P.A. Vía del Norte',
-    cliente: 'Entidad pública',
+    nit: 'NIT 830.000.310-2',
     exigeContrato: true,
     cuentas: [
       { id: 'C4', banco: 'Banco de Bogotá', tipo: 'Corriente', num: '****2204', saldo: 410000000 },
@@ -103,7 +129,7 @@ export const NEGOCIOS: Record<string, Negocio> = {
   },
   'FP-4102': {
     nombre: 'Fondo Vivienda Alameda',
-    cliente: 'Constructora',
+    nit: 'NIT 830.000.102-6',
     exigeContrato: false,
     cuentas: [
       { id: 'C5', banco: 'Davivienda', tipo: 'Corriente', num: '****9918', saldo: 265000000 },
@@ -189,6 +215,28 @@ export const PROVEEDORES: Record<string, Proveedor> = {
       { id: 'B7', banco: 'Bancolombia', tipo: 'Corriente', num: '****3056', estado: 'Validada' },
     ],
   },
+  P7: {
+    nombre: 'Importadora Nórdica S.A.S.',
+    documento: 'NIT 901.118.406-8',
+    tipo: 'Suministros',
+    responsableIva: true,
+    autorretenedor: false,
+    granContribuyente: false,
+    plazo: 30,
+    cuentas: [
+      { id: 'B8', banco: 'Davivienda', tipo: 'Corriente', num: '****2847', estado: 'Validada' },
+    ],
+  },
+};
+/** Proveedores que se parecen a un registro de las listas. Los nombres son ficticios. */
+export const COINCIDENCIAS: Record<string, Coincidencia> = {
+  P7: {
+    nombre: 'Nordika Import Ltd.',
+    documento: 'Registro extranjero, sin NIT',
+    lista: 'OFAC',
+    porcentaje: 62,
+    motivo: 'Los nombres suenan parecido, pero el documento y el país son distintos.',
+  },
 };
 export const CONCEPTO_USUAL: Record<string, string> = {
   P1: 'OBRA',
@@ -197,6 +245,7 @@ export const CONCEPTO_USUAL: Record<string, string> = {
   P4: 'VIG',
   P5: 'COMP',
   P6: 'ARR',
+  P7: 'COMP',
 };
 
 interface Extras {
@@ -306,7 +355,7 @@ export const SEMILLAS: [string, string, string, number, Etapa, UsuarioId | null,
       45,
       { reg: 'cortiz' },
     ],
-    ['FA-1021', 'P6', 'Arriendo bodega de obra', 11500000, 'registro', 'mcastro', 20, {}],
+    ['FA-1021', 'P6', 'Arriendo bodega de obra', 11500000, 'registro', 'cortiz', 20, {}],
     ['FI-2045', 'P3', 'Mantenimiento de paneles', 3200000, 'registro', 'mcastro', 94, {}],
     [
       'FG-3310',
@@ -327,13 +376,13 @@ export const SEMILLAS: [string, string, string, number, Etapa, UsuarioId | null,
     ['FP-4102', 'P2', 'Estudio de títulos', 5600000, 'registro', 'cortiz', 15, {}],
     [
       'FA-1021',
-      'P5',
+      'P7',
       'Tablero eléctrico Torre B',
       22300000,
       'complemento',
-      'cortiz',
+      'mcastro',
       66,
-      { reg: 'mcastro' },
+      { reg: 'cortiz' },
     ],
     [
       'FI-2045',

@@ -1,7 +1,14 @@
-import { BellOutlined, DownOutlined, MoonOutlined, PauseOutlined } from '@ant-design/icons';
+import {
+  BellOutlined,
+  ClockCircleOutlined,
+  DownOutlined,
+  MoonOutlined,
+  PauseOutlined,
+} from '@ant-design/icons';
 import { Avatar, Dropdown, Switch, type MenuProps } from 'antd';
 import { useState } from 'react';
 import { EstadoConexion } from '@/components/EstadoConexion/EstadoConexion';
+import { LogoCliente } from '@/components/LogoCliente/LogoCliente';
 import { Numeral } from '@/components/Numeral/Numeral';
 import { plural } from '@/domain/formato';
 import { useSobreContenido } from '@/hooks/useSobreContenido';
@@ -11,7 +18,7 @@ import { useUsuario } from '@/providers/SesionProvider';
 import type { Alerta, Nivel } from '@/types/pagos';
 import './BarraSuperior.css';
 
-/** Conexión, alertas y usuario. Sobre el contenido baja de tono para no competir con él. */
+/** Cliente, conexión, alertas y usuario. Sobre el contenido baja de tono para no competir con él. */
 export function BarraSuperior({ alertas }: { alertas: Alerta[] }) {
   const usuario = useUsuario();
   const { abrirAlertas } = usePaneles();
@@ -38,6 +45,17 @@ export function BarraSuperior({ alertas }: { alertas: Alerta[] }) {
   const menu: MenuProps = {
     selectable: false,
     items: [
+      {
+        key: 'sesion',
+        type: 'group',
+        label: (
+          <span className="barra-superior__sesion">
+            <ClockCircleOutlined />
+            Última sesión <strong>{usuario.ultimaSesion}</strong>
+          </span>
+        ),
+      },
+      { type: 'divider' },
       opcion('tema', <MoonOutlined />, 'Tema oscuro', tema === 'oscuro'),
       opcion('pausa', <PauseOutlined />, 'Pausar animaciones', !animaciones),
     ],
@@ -50,7 +68,10 @@ export function BarraSuperior({ alertas }: { alertas: Alerta[] }) {
       ref={referencia}
       className={`barra-superior ${sobreContenido ? 'barra-superior--sobre-contenido' : ''}`}
     >
-      <EstadoConexion />
+      <div className="barra-superior__marca">
+        <LogoCliente compacto />
+        <EstadoConexion />
+      </div>
       <div className="barra-superior__acciones">
         <button
           type="button"

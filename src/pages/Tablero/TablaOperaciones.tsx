@@ -31,7 +31,6 @@ export const FILTROS_VACIOS: Filtros = {
   asig: '',
   negocio: '',
   tipo: '',
-  cliente: '',
 };
 const TAMANOS = [10, 25, 50];
 

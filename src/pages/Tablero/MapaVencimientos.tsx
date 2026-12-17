@@ -1,8 +1,9 @@
 import { Tooltip } from 'antd';
 import { dinero, hora } from '@/domain/formato';
-import { ETAPAS, ETAPAS_ABIERTAS, NIVELES, SLA } from '@/domain/parametros';
+import { ETAPAS, ETAPAS_ABIERTAS, NIVELES } from '@/domain/parametros';
+import { plazoDe } from '@/domain/reglas';
 import { usePaneles } from '@/providers/PanelesProvider';
-import type { OperacionVista } from '@/types/pagos';
+import type { EtapaAbierta, OperacionVista, Tiempos } from '@/types/pagos';
 import './MapaVencimientos.css';
 
 const DESDE = 690; // 11:30 a. m.
@@ -17,13 +18,14 @@ const posicion = (m: number) =>
 interface Props {
   operaciones: OperacionVista[];
   ahora: number;
+  tiempos: Tiempos;
 }
 
 /**
  * Cada marca es una operación abierta, ubicada en la hora en que vence.
  * La tabla del tablero contiene los mismos datos, así que el dibujo se oculta a lectores de pantalla.
  */
-export function MapaVencimientos({ operaciones, ahora }: Props) {
+export function MapaVencimientos({ operaciones, ahora, tiempos }: Props) {
   const { verOperacion } = usePaneles();
   const maximo = Math.max(...operaciones.map((o) => o.valor));
   return (
@@ -58,12 +60,12 @@ export function MapaVencimientos({ operaciones, ahora }: Props) {
           ))}
           <line
             className="mapa-vencimientos__cierre"
-            x1={posicion(SLA.cierreBanco)}
-            x2={posicion(SLA.cierreBanco)}
+            x1={posicion(tiempos.cierreBanco)}
+            x2={posicion(tiempos.cierreBanco)}
             y1={ARRIBA}
             y2={ALTO}
           />
-          <text className="mapa-vencimientos__titulo" x={posicion(SLA.cierreBanco)} y="11">
+          <text className="mapa-vencimientos__titulo" x={posicion(tiempos.cierreBanco)} y="11">
             Cierre
           </text>
           <line
@@ -93,8 +95,11 @@ export function MapaVencimientos({ operaciones, ahora }: Props) {
                   {/* Un svg anidado permite ubicar la marca en porcentaje y dibujarla en píxeles */}
                   <svg
                     className={`mapa-vencimientos__marca mapa-vencimientos__marca--${NIVELES[o.plazo.nivel].clave}`}
-                    x={posicion(o.ini + SLA.total)}
-                    y={ARRIBA + (ETAPAS_ABIERTAS.indexOf(o.etapa) + 0.5) * ALTO_CARRIL}
+                    x={posicion(o.ini + plazoDe(o, tiempos))}
+                    y={
+                      ARRIBA +
+                      (ETAPAS_ABIERTAS.indexOf(o.etapa as EtapaAbierta) + 0.5) * ALTO_CARRIL
+                    }
                     overflow="visible"
                     onClick={() => verOperacion(o.id)}
                   >

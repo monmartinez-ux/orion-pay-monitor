@@ -2,6 +2,7 @@ import { Skeleton } from 'antd';
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { Pagina } from '@/components/Pagina/Pagina';
+import { SIN_CONSULTAR } from '@/domain/listas';
 import { HOY } from '@/domain/parametros';
 import { estaAbierta, pasoDe, sugerirInstruccion } from '@/domain/reglas';
 import { useCatalogos, useOperacion } from '@/hooks/usePagos';
@@ -41,6 +42,7 @@ function operacionNueva(asig: UsuarioId): Borrador {
     ],
     motivo: '',
     pago: null,
+    listas: SIN_CONSULTAR,
     quien: { registro: null, complemento: null },
     vista: false,
     hist: [],

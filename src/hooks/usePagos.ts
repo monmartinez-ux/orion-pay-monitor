@@ -8,6 +8,7 @@ import type {
   Decision,
   PasoCorregible,
   Resultado,
+  Tiempos,
   UsuarioId,
 } from '@/types/pagos';
 import { useAvisos } from './useAvisos';
@@ -22,6 +23,9 @@ export const claves = {
   alertas: (u: UsuarioId) => ['pagos', 'alertas', u] as const,
   historico: (q: string, persona: UsuarioId) => ['pagos', 'historico', q, persona] as const,
   saldos: (excepto: string) => ['pagos', 'saldos', excepto] as const,
+  meses: ['gerencia', 'meses'] as const,
+  resumen: (mes: string) => ['gerencia', 'resumen', mes] as const,
+  tabla: (id: string) => ['configuracion', id] as const,
   sincronizacion: (u: UsuarioId) => ['sincronizacion', u] as const,
 };
 
@@ -65,6 +69,17 @@ export const useHistorico = (q: string, persona: UsuarioId) =>
 export const useSaldos = (excepto: string) =>
   useQuery({ queryKey: claves.saldos(excepto), queryFn: () => pagosApi.obtenerSaldos(excepto) });
 
+export const useMeses = () =>
+  useQuery({ queryKey: claves.meses, queryFn: pagosApi.obtenerMeses, staleTime: Infinity });
+export const useResumenMensual = (mes: string) =>
+  useQuery({
+    queryKey: claves.resumen(mes),
+    queryFn: () => pagosApi.obtenerResumen(mes),
+    placeholderData: keepPreviousData,
+  });
+export const useTablaCatalogo = (id: string) =>
+  useQuery({ queryKey: claves.tabla(id), queryFn: () => pagosApi.obtenerTabla(id) });
+
 /** Acción que, al terminar, muestra sus avisos y refresca los datos. */
 function useAccion<V>(mutationFn: (variables: V) => Promise<Resultado>) {
   const cliente = useQueryClient();
@@ -91,9 +106,19 @@ export const useDecidir = () =>
     (p: { id: string; usuario: UsuarioId; tipo: Decision; texto: string; paso: PasoCorregible }) =>
       pagosApi.decidir(p),
   );
+export const useConsultarListas = () =>
+  useAccion((p: { id: string; usuario: UsuarioId }) => pagosApi.consultarListas(p.id, p.usuario));
+export const useResolverListas = () =>
+  useAccion((p: { id: string; usuario: UsuarioId; homonimo: boolean; texto: string }) =>
+    pagosApi.resolverListas(p),
+  );
 export const useReasignar = () =>
   useAccion((p: { ids: string[]; destino: UsuarioId; usuario: UsuarioId }) =>
     pagosApi.reasignar(p),
+  );
+export const useGuardarTiempos = () =>
+  useAccion((p: { tiempos: Tiempos; usuario: UsuarioId }) =>
+    pagosApi.guardarTiempos(p.tiempos, p.usuario),
   );
 export const useRecordar = () =>
   useAccion((p: { id: string; usuario: UsuarioId }) => pagosApi.recordar(p.id, p.usuario));

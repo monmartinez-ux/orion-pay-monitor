@@ -8,6 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
+import { FAVORITOS_INICIALES } from '@/domain/configuracion';
 import { crearTemaAntd } from '@/theme/antdTheme';
 import { aplicarTokens, type Tema } from '@/theme/tokens';
 
@@ -16,6 +17,9 @@ interface Preferencias {
   animaciones: boolean;
   cambiarTema: (oscuro: boolean) => void;
   cambiarAnimaciones: (activas: boolean) => void;
+  /** Catálogos de configuración con acceso directo. */
+  favoritos: string[];
+  alternarFavorito: (id: string) => void;
 }
 const Contexto = createContext<Preferencias | null>(null);
 
@@ -44,6 +48,10 @@ export function PreferenciasProvider({ children }: PropsWithChildren) {
   );
   const [animaciones, setAnimaciones] = useState(() => almacen.leer('orion-animaciones') !== 'no');
 
+  const [favoritos, setFavoritos] = useState(
+    () => almacen.leer('orion-favoritos')?.split(',').filter(Boolean) ?? FAVORITOS_INICIALES,
+  );
+
   useLayoutEffect(() => aplicarTokens(tema), [tema]);
   useLayoutEffect(() => {
     document.body.classList.toggle('sin-animaciones', !animaciones);
@@ -61,8 +69,16 @@ export function PreferenciasProvider({ children }: PropsWithChildren) {
         setAnimaciones(activas);
         almacen.guardar('orion-animaciones', activas ? 'si' : 'no');
       },
+      favoritos,
+      alternarFavorito: (id) => {
+        const lista = favoritos.includes(id)
+          ? favoritos.filter((f) => f !== id)
+          : [...favoritos, id];
+        setFavoritos(lista);
+        almacen.guardar('orion-favoritos', lista.join(','));
+      },
     }),
-    [tema, animaciones],
+    [tema, animaciones, favoritos],
   );
 
   return (

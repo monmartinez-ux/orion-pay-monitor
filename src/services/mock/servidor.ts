@@ -2,8 +2,9 @@
  * Servidor simulado, en memoria. Reemplace `services/pagosApi.ts` por llamadas HTTP
  * y esta carpeta deja de usarse; la interfaz no cambia.
  */
-import { dinero, esHabil, fecha, hora, plural, sumarDias } from '@/domain/formato';
-import { ETAPAS, HORA_INICIO, HOY, SLA } from '@/domain/parametros';
+import { dinero, duracion, esHabil, fecha, hora, plural, sumarDias } from '@/domain/formato';
+import { RESULTADO_LISTAS, SIN_CONSULTAR } from '@/domain/listas';
+import { ETAPAS, HORA_INICIO, HOY, TIEMPOS_INICIALES } from '@/domain/parametros';
 import {
   calcularPlazo,
   esTareaDe,
@@ -13,6 +14,7 @@ import {
   liquidar,
   nivelSla,
   pasoDe,
+  plazoDe,
   porUrgencia,
   sugerirInstruccion,
   sugerirMedio,
@@ -37,10 +39,12 @@ import type {
   PasoCorregible,
   Resultado,
   Sincronizacion,
+  Tiempos,
   UsuarioId,
 } from '@/types/pagos';
 import {
   AUTORIZADORES,
+  COINCIDENCIAS,
   CONCEPTO_USUAL,
   NEGOCIOS,
   PROVEEDORES,
@@ -75,6 +79,7 @@ let ahora: number;
 let secuencia: number;
 let egresos: number;
 let avisoCierre: boolean;
+let tiempos: Tiempos;
 let idAlerta = 0;
 let eventos: number;
 let ultimoEvento: number;
@@ -142,12 +147,11 @@ function aVista(o: Registro): OperacionVista {
   return {
     ...publica,
     valor: valorDe(o),
-    plazo: calcularPlazo(o, ahora),
+    plazo: calcularPlazo(o, ahora, tiempos),
     responsable: responsableDe(o),
     proveedorNombre: proveedor.nombre,
     proveedorTipo: proveedor.tipo,
     negocioNombre: negocio.nombre,
-    cliente: negocio.cliente,
   };
 }
 /** Ejecuta una acción y entrega los avisos que produjo. */
@@ -167,6 +171,7 @@ export function reiniciar(): Resultado {
   secuencia = 130;
   egresos = 2210;
   avisoCierre = false;
+  tiempos = structuredClone(TIEMPOS_INICIALES);
   eventos = 0;
   ultimaEtapa = '';
   ultimoEvento = ultimoTic = Date.now();
@@ -210,7 +215,10 @@ function sembrar(
       {
         concepto: CONCEPTO_USUAL[proveedor],
         desc,
-        cc: listo ? n.centrosCosto[n.centrosCosto.length - 1] : '',
+        // Si la descripción nombra una obra, va a su centro de costo
+        cc: listo
+          ? (n.centrosCosto.find((c) => desc.endsWith(c.slice(9))) ?? n.centrosCosto.at(-1) ?? '')
+          : '',
         base,
         ivaT: p.responsableIva ? 19 : 0,
       },
@@ -225,6 +233,7 @@ function sembrar(
     firmas: AUTORIZADORES.map((u) => ({ u, h: null })),
     motivo: x.motivo ?? '',
     pago: null,
+    listas: structuredClone(SIN_CONSULTAR),
     quien: {
       registro: x.reg ?? null,
       complemento: x.com ?? (x.paso === 'complemento' ? asig : null),
@@ -241,6 +250,7 @@ function sembrar(
   if (listo && x.reg) {
     anotar(o, x.reg, 'Registró la factura', '', t0 + 26);
     anotar(o, 'sistema', 'Validó la solicitud', 'Datos completos', t0 + 26);
+    consultarProveedor(o, t0 + 26);
   }
   const complemento = x.com ?? asig;
   if (conInstruccion && complemento)
@@ -315,28 +325,30 @@ function sembrarArchivo() {
 }
 
 /* ------------------------------ Alertas ------------------------------ */
-const UMBRAL = [0, SLA.informativa, SLA.advertencia, SLA.critica];
+/** Minutos que faltan para vencer al entrar en cada nivel. */
+const umbral = (n: number) => [0, tiempos.informativa, tiempos.advertencia, 0][n];
 
 /** Revisa los umbrales cada vez que avanza el reloj. Sin `yo` no genera avisos en pantalla. */
 function evaluar(yo?: UsuarioId) {
   const criticas: Registro[] = [];
   ops.filter(estaAbierta).forEach((o) => {
-    const sla = nivelSla(ahora - o.ini);
+    const vence = o.ini + plazoDe(o, tiempos);
+    const nivel = nivelSla(vence - ahora, tiempos);
     const quienes = o.etapa === 'autorizacion' ? firmasFaltantes(o) : o.asig ? [o.asig] : [];
     const etapa = ETAPAS[o.etapa].singular;
-    for (let n = o.nivelPrevio + 1; n <= sla; n++) {
-      const h = o.ini + UMBRAL[n];
-      if (n === 1) alertar(o, 1, `${etapa}: quedan 30 min del plazo`, quienes, '', h);
+    for (let n = o.nivelPrevio + 1; n <= nivel; n++) {
+      const h = vence - umbral(n);
+      if (n === 1) alertar(o, 1, `${etapa}: quedan ${umbral(n)} min del plazo`, quienes, '', h);
       if (n === 2) {
         alertar(
           o,
           2,
-          `${etapa}: quedan 20 min del plazo`,
+          `${etapa}: quedan ${umbral(n)} min del plazo`,
           quienes,
           `Recordatorio a ${nombres(quienes)}`,
           h,
         );
-        escribir(o, nombres(quienes), `Recordatorio: ${o.id} vence en 20 min`, h);
+        escribir(o, nombres(quienes), `Recordatorio: ${o.id} vence en ${umbral(n)} min`, h);
         anotar(o, 'sistema', 'Envió recordatorio', `A ${nombres(quienes)}`, h);
         o.recordada = h;
       }
@@ -344,7 +356,7 @@ function evaluar(yo?: UsuarioId) {
         alertar(
           o,
           3,
-          `${etapa}: venció el plazo de 2 horas`,
+          `${etapa}: venció el plazo de ${duracion(plazoDe(o, tiempos))}`,
           quienes,
           'Escalada a Edgar Moreno',
           h,
@@ -355,20 +367,20 @@ function evaluar(yo?: UsuarioId) {
       }
       o.vista = false;
     }
-    o.nivelPrevio = Math.max(o.nivelPrevio, sla);
+    o.nivelPrevio = Math.max(o.nivelPrevio, nivel);
     // Recordatorio periódico: queda en historial y correo, sin sumar otra alerta
     while (
       o.etapa === 'autorizacion' &&
       o.recordada &&
-      ahora - o.recordada >= SLA.recordatorioCada
+      ahora - o.recordada >= tiempos.recordatorioCada
     ) {
-      o.recordada += SLA.recordatorioCada;
+      o.recordada += tiempos.recordatorioCada;
       escribir(o, nombres(quienes), `Recordatorio: ${o.id} espera su autorización`, o.recordada);
       anotar(o, 'sistema', 'Envió recordatorio periódico', `A ${nombres(quienes)}`, o.recordada);
     }
   });
   ops.forEach((o) => o.hist.sort((a, b) => a.h - b.h));
-  if (yo && !avisoCierre && ahora >= SLA.cierreBanco - SLA.avisoCierre) {
+  if (yo && !avisoCierre && ahora >= tiempos.cierreBanco - tiempos.avisoCierre) {
     avisoCierre = true;
     const n = ops.filter(estaAbierta).length;
     if (n) {
@@ -382,7 +394,7 @@ function evaluar(yo?: UsuarioId) {
       avisar(
         'advertencia',
         'El banco cierra pronto',
-        `${plural(n, 'operación abierta', 'operaciones abiertas')}. Cierre: 3:00 p. m.`,
+        `${plural(n, 'operación abierta', 'operaciones abiertas')}. Cierre: ${hora(tiempos.cierreBanco)}`,
       );
     }
   }
@@ -402,6 +414,37 @@ function evaluar(yo?: UsuarioId) {
       `${mias.length} operaciones pasaron a críticas`,
       'Están al inicio de su lista.',
     );
+}
+
+/* ------------------------------ Listas cautelares ------------------------------ */
+/** Busca al proveedor en las listas y avisa a quien debe resolver una posible coincidencia. */
+function consultarProveedor(o: Registro, h = ahora) {
+  const coincidencia = COINCIDENCIAS[o.proveedor] ?? null;
+  o.listas = {
+    resultado: coincidencia ? 'posible' : 'limpia',
+    h,
+    coincidencia: structuredClone(coincidencia),
+    resolucion: null,
+  };
+  anotar(
+    o,
+    'sistema',
+    'Consultó listas cautelares',
+    coincidencia
+      ? `Posible coincidencia en ${coincidencia.lista}, ${coincidencia.porcentaje} % de parecido`
+      : 'Sin coincidencias',
+    h,
+  );
+  if (!coincidencia) return;
+  alertar(
+    o,
+    2,
+    'Posible coincidencia en listas cautelares',
+    [o.asig],
+    `Aviso a ${nombre(o.asig)}`,
+    h,
+  );
+  escribir(o, nombre(o.asig), `${o.id} necesita su revisión en listas cautelares`, h);
 }
 
 /* ------------------------------ Transiciones ------------------------------ */
@@ -427,6 +470,7 @@ function enviarRegistro(o: Registro, yo: UsuarioId) {
   o.paso = null;
   mover(o, 'complemento', sigue);
   anotar(o, 'sistema', 'Asignó el complemento', `A ${nombre(sigue)}`);
+  consultarProveedor(o);
   alertar(
     o,
     1,
@@ -557,7 +601,11 @@ function pagar(o: Registro, yo: UsuarioId, ref: string, dia: string) {
 
 /* ------------------------------ Consultas ------------------------------ */
 export const obtenerCatalogos = (): Catalogos => structuredClone(catalogos);
-export const obtenerJornada = (): Jornada => ({ ahora, operaciones: ops.map(aVista) });
+export const obtenerJornada = (): Jornada => ({
+  ahora,
+  tiempos: structuredClone(tiempos),
+  operaciones: ops.map(aVista),
+});
 export const obtenerOperacion = (id: string) => aVista(buscar(id));
 export const todasLasOperaciones = () => [...ops, ...archivo].map(aVista);
 
@@ -581,7 +629,6 @@ export function listarOperaciones({
       return false;
     if (f.negocio && o.negocio !== f.negocio) return false;
     if (f.tipo && (o.proveedorTipo !== f.tipo || !estaAbierta(o))) return false;
-    if (f.cliente && (o.cliente !== f.cliente || !estaAbierta(o))) return false;
     return (
       !q ||
       `${o.id} ${o.proveedorNombre} ${proveedorDe(o).documento} ${o.prefijo}-${o.numero} ${o.lineas[0].desc}`
@@ -677,6 +724,18 @@ export function leerFactura(proveedor: string) {
 }
 
 /* ------------------------------ Acciones ------------------------------ */
+/** Cambia los plazos y recalcula las alertas de lo que está abierto. */
+export const guardarTiempos = (nuevos: Tiempos, yo: UsuarioId) =>
+  conAvisos(() => {
+    tiempos = structuredClone(nuevos);
+    ops.filter(estaAbierta).forEach((o) => {
+      const nivel = nivelSla(o.ini + plazoDe(o, tiempos) - ahora, tiempos);
+      o.nivelPrevio = Math.min(o.nivelPrevio, nivel);
+    });
+    evaluar(yo);
+    avisar('exito', 'Tiempos guardados', 'Los plazos y las alertas ya usan estos valores.');
+  });
+
 /** Lleva el borrador a la lista. Solo datos del formulario: el reloj pudo cambiar lo demás. */
 function consolidar(d: Borrador, yo: UsuarioId): Registro {
   const {
@@ -687,6 +746,7 @@ function consolidar(d: Borrador, yo: UsuarioId): Registro {
     hist: _e,
     correos: _f,
     vista: _g,
+    listas: _h, // se resuelve aparte, no con el formulario
     ...datos
   } = d;
   datos.prefijo = datos.prefijo.trim().toUpperCase();
@@ -694,6 +754,7 @@ function consolidar(d: Borrador, yo: UsuarioId): Registro {
   if (!d.id) {
     const nueva: Registro = {
       ...datos,
+      listas: structuredClone(SIN_CONSULTAR),
       id: `PAG-${String(++secuencia).padStart(6, '0')}`,
       ini: ahora,
       hist: [],
@@ -761,6 +822,45 @@ export const decidir = (
     if (tipo === 'autorizar') autorizar(o, yo, texto);
     else if (tipo === 'devolver') devolver(o, yo, paso, texto);
     else rechazar(o, yo, texto);
+  });
+
+export const consultarListas = (id: string, yo: UsuarioId) =>
+  conAvisos(() => {
+    const o = buscar(id);
+    const estado = RESULTADO_LISTAS[o.listas.resultado];
+    o.listas.h = ahora;
+    anotar(o, yo, 'Volvió a consultar listas cautelares', estado);
+    avisar('info', 'Listas consultadas', `${estado}. El resultado no cambió.`);
+  });
+
+/** Descarta la homonimia o, si es la misma persona o empresa, detiene el pago. */
+export const resolverListas = (id: string, yo: UsuarioId, homonimo: boolean, texto: string) =>
+  conAvisos(() => {
+    const o = buscar(id);
+    if (o.listas.resultado !== 'posible' || o.asig !== yo)
+      return void avisar('info', 'Esta coincidencia ya fue resuelta', 'La operación se actualizó.');
+    o.listas.resultado = homonimo ? 'descartada' : 'confirmada';
+    o.listas.resolucion = { u: yo, h: ahora, texto };
+    if (homonimo) {
+      anotar(o, yo, 'Descartó la coincidencia en listas', texto);
+      return void avisar('exito', 'Coincidencia descartada', 'Ya puede enviarla a autorización.');
+    }
+    anotar(o, yo, 'Confirmó la coincidencia en listas', texto);
+    o.motivo = `Coincidencia confirmada en listas cautelares. ${texto}`;
+    mover(o, 'rechazada', null);
+    alertar(
+      o,
+      3,
+      'Pago detenido por coincidencia en listas cautelares',
+      [o.quien.registro],
+      'Escalada a Edgar Moreno',
+    );
+    escribir(o, 'Edgar Moreno', `${o.id} se detuvo por coincidencia en listas cautelares`);
+    avisar(
+      'advertencia',
+      'Pago detenido',
+      'La operación quedó cerrada y jefatura recibió el aviso.',
+    );
   });
 
 export const reasignar = (ids: string[], destino: UsuarioId, yo: UsuarioId) =>
@@ -833,7 +933,10 @@ const VERBO: Partial<Record<Etapa, string>> = {
 /** Otra persona termina su paso con datos válidos. Solo toca lo que va en plazo. */
 function simularActividad(yo: UsuarioId): { noticia: string; reciente: string } | null {
   const libres = ops
-    .filter((o) => VERBO[o.etapa] && o.asig && o.asig !== yo && calcularPlazo(o, ahora).nivel < 2)
+    .filter(
+      (o) =>
+        VERBO[o.etapa] && o.asig && o.asig !== yo && calcularPlazo(o, ahora, tiempos).nivel < 2,
+    )
     .sort(
       (a, b) =>
         Number(a.etapa === ultimaEtapa) - Number(b.etapa === ultimaEtapa) ||
@@ -884,7 +987,7 @@ export function sincronizar(yo: UsuarioId, conActividad: boolean): Sincronizacio
   if (
     conActividad &&
     eventos < MAX_EVENTOS &&
-    ahora < SLA.cierreBanco &&
+    ahora < tiempos.cierreBanco &&
     tic - ultimoEvento > PAUSA_ENTRE_EVENTOS
   ) {
     ultimoEvento = tic;
@@ -903,6 +1006,7 @@ export function sincronizar(yo: UsuarioId, conActividad: boolean): Sincronizacio
 /** Para los textos del asistente. */
 export const contexto = () => ({
   ahora,
+  tiempos,
   catalogos,
   hora: hora(ahora),
   fechaHoy: fecha(HOY),

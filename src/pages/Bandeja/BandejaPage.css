@@ -143,3 +143,6 @@
     gap: var(--orion-e1) var(--orion-e3);
   }
 }
+.bandeja__motivo--listas {
+  color: var(--orion-advertencia);
+}

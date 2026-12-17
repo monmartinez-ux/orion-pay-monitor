@@ -1,6 +1,4 @@
 .panel-liquidacion {
-  position: sticky;
-  top: 7.5rem;
   padding: var(--orion-e5);
   border-radius: var(--orion-radio-l);
   background: linear-gradient(170deg, #1a2b5a, #0f1c3f);
@@ -42,9 +40,4 @@
   margin-top: var(--orion-e3);
   color: #dde4ff;
   font-size: 0.75rem;
-}
-@media (max-width: 64rem) {
-  .panel-liquidacion {
-    position: static;
-  }
 }

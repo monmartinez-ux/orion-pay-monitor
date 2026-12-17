@@ -22,6 +22,12 @@ export function SesionProvider({ children }: PropsWithChildren) {
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
 
+/** Página en la que empieza cada perfil. */
+export function inicioDe(permisos: Permiso[]) {
+  if (permisos.includes('analizar')) return '/gerencia';
+  return permisos.includes('supervisar') ? '/tablero' : '/bandeja';
+}
+
 export function useSesion() {
   const c = useContext(Contexto);
   if (!c) throw new Error('useSesion se usa dentro de SesionProvider.');
@@ -40,6 +46,7 @@ export function useUsuario() {
     ...datos,
     puede,
     esJefe: puede('supervisar'),
-    inicio: puede('supervisar') ? '/tablero' : '/bandeja',
+    esGerencia: puede('analizar'),
+    inicio: inicioDe(datos.permisos),
   };
 }

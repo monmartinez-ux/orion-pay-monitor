@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { hora } from '@/domain/formato';
 import { useAvanzarReloj, useCatalogos, useJornada, useReiniciar } from '@/hooks/usePagos';
 import { usePaneles } from '@/providers/PanelesProvider';
-import { useSesion, useUsuario } from '@/providers/SesionProvider';
+import { inicioDe, useSesion, useUsuario } from '@/providers/SesionProvider';
 import { useTiempoReal } from '@/providers/TiempoRealProvider';
 import './BarraDemo.css';
 
@@ -23,7 +23,7 @@ export function BarraDemo() {
 
   const cambiarUsuario = (u: string) => {
     cerrar();
-    navegar(usuarios[u].permisos.includes('supervisar') ? '/tablero' : '/bandeja');
+    navegar(inicioDe(usuarios[u].permisos));
     entrar(u);
   };
   const empezarDeNuevo = () => {

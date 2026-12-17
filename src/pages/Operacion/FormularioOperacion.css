@@ -12,6 +12,16 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--orion-e4);
 }
+.formulario-operacion__lado {
+  position: sticky;
+  top: 7.5rem;
+  display: grid;
+  gap: var(--orion-e4);
+}
+/* Con la revisión abierta la columna es más alta que la pantalla: debe desplazarse con ella */
+.formulario-operacion__lado:has(.listas-cautelares--posible) {
+  position: static;
+}
 .formulario-operacion__opcional {
   margin-left: var(--orion-e1);
   color: var(--orion-tinta2);
@@ -103,6 +113,9 @@
 @media (max-width: 64rem) {
   .formulario-operacion {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .formulario-operacion__lado {
+    position: static;
   }
 }
 @media (max-width: 48rem) {

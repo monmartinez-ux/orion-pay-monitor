@@ -4,6 +4,7 @@ import {
   InboxOutlined,
   PlusOutlined,
   RollbackOutlined,
+  SafetyCertificateOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 import { Button, Card, Skeleton } from 'antd';
@@ -64,7 +65,7 @@ export function BandejaPage() {
     <Pagina
       variante="bandeja"
       titulo={`${saludo(data.ahora)}, ${nombre}`}
-      subtitulo={<CierreBancario ahora={data.ahora} />}
+      subtitulo={<CierreBancario ahora={data.ahora} cierre={data.tiempos.cierreBanco} />}
       extra={
         usuario.puede('registrar') && (
           <Button
@@ -172,6 +173,11 @@ function FilaCola({ operacion: o }: { operacion: OperacionVista }) {
         <small>
           {o.id} · {o.lineas[0].desc}
         </small>
+        {o.listas.resultado === 'posible' && (
+          <p className="bandeja__motivo bandeja__motivo--listas">
+            <SafetyCertificateOutlined /> Posible coincidencia en listas cautelares
+          </p>
+        )}
         {o.etapa === 'devuelta' && (
           <p className="bandeja__motivo">
             <RollbackOutlined /> {o.motivo}

@@ -12,9 +12,12 @@ const VISIBLES = 5;
 
 export function RequierenAtencion({
   operaciones,
+  aviso,
   alVerTodas,
 }: {
   operaciones: OperacionVista[];
+  /** Minutos antes de vencer en que aparece una operación. */
+  aviso: number;
   alVerTodas: () => void;
 }) {
   const { verOperacion } = usePaneles();
@@ -22,7 +25,7 @@ export function RequierenAtencion({
     return (
       <EstadoVacio
         titulo="Nada urgente"
-        detalle="Las alertas aparecen aquí a 20 minutos del vencimiento."
+        detalle={`Las operaciones aparecen aquí ${aviso} minutos antes de vencer.`}
       />
     );
   return (

@@ -1,5 +1,5 @@
-import { Tag } from 'antd';
 import type { PropsWithChildren, ReactNode } from 'react';
+import { FechaJornada } from '@/components/FechaJornada/FechaJornada';
 import { MARCA_CONTENIDO } from '@/hooks/useSobreContenido';
 import './Pagina.css';
 
@@ -21,10 +21,7 @@ export const Pagina = ({
 }: PropsWithChildren<Props>) => (
   <div className={`pagina pagina--${variante}`}>
     <header className="pagina__portada">
-      <p className="pagina__fecha">
-        Pago a proveedores · Martes 15 de diciembre de 2026
-        <Tag className="pagina__dia">Día hábil</Tag>
-      </p>
+      <FechaJornada />
       <div className="pagina__cabeza">
         <div>
           <h1>{titulo}</h1>

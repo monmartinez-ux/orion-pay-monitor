@@ -2,11 +2,18 @@ import { ArrowRightOutlined } from '@ant-design/icons';
 import { Alert, App, Button, Card, Form } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router-dom';
+import { ListasCautelares } from '@/components/ListasCautelares/ListasCautelares';
 import { Pagina } from '@/components/Pagina/Pagina';
 import { RecorridoOperacion } from '@/components/RecorridoOperacion/RecorridoOperacion';
 import { sumarDias } from '@/domain/formato';
 import { pasoDe, sugerirMedio, validar, type Errores } from '@/domain/reglas';
-import { useCatalogos, useEnviarOperacion, useGuardarOperacion, useSaldos } from '@/hooks/usePagos';
+import {
+  useCatalogos,
+  useEnviarOperacion,
+  useGuardarOperacion,
+  useOperacion,
+  useSaldos,
+} from '@/hooks/usePagos';
 import { ErrorValidacion } from '@/services/pagosApi';
 import type { Borrador, Paso, UsuarioId } from '@/types/pagos';
 import { PanelLiquidacion } from './PanelLiquidacion';
@@ -46,6 +53,8 @@ interface Props {
 export function FormularioOperacion({ inicial, responsable }: Props) {
   const catalogos = useCatalogos();
   const { data: saldos = {} } = useSaldos(inicial.id);
+  // La revisión en listas se guarda aparte: siempre se lee la vigente
+  const { data: vigente } = useOperacion(inicial.id || undefined);
   const { notification } = App.useApp();
   const navegar = useNavigate();
   const enviar = useEnviarOperacion();
@@ -59,7 +68,11 @@ export function FormularioOperacion({ inicial, responsable }: Props) {
   const textos = TEXTOS[paso];
   // Sigue lo que se escribe, para la liquidación y las ayudas
   const valores = Form.useWatch([], { form, preserve: true });
-  const borrador: Borrador = { ...inicial, ...valores };
+  const borrador: Borrador = {
+    ...inicial,
+    ...valores,
+    listas: vigente?.listas ?? inicial.listas,
+  };
 
   const mostrarErrores = (e: Errores) => {
     setErrores(e);
@@ -143,7 +156,9 @@ export function FormularioOperacion({ inicial, responsable }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bloqueo.state]);
 
-  const lista = Object.entries(errores);
+  const lista = Object.entries(errores).filter(
+    ([k]) => k !== 'listas' || borrador.listas.resultado === 'posible',
+  );
   return (
     <Pagina
       variante="corta"
@@ -185,9 +200,14 @@ export function FormularioOperacion({ inicial, responsable }: Props) {
                       <li key={k}>
                         <Button
                           type="link"
-                          onClick={() =>
-                            form.scrollToField(rutaDe(k) as never, { block: 'center', focus: true })
-                          }
+                          onClick={() => {
+                            if (k === 'listas')
+                              return document.getElementById('listas-cautelares')?.focus();
+                            return form.scrollToField(rutaDe(k) as never, {
+                              block: 'center',
+                              focus: true,
+                            });
+                          }}
                         >
                           {mensaje}
                         </Button>
@@ -235,7 +255,21 @@ export function FormularioOperacion({ inicial, responsable }: Props) {
             </Button>
           </div>
         </Form>
-        <PanelLiquidacion borrador={borrador} />
+        <div className="formulario-operacion__lado">
+          {paso === 'complemento' && (
+            <Card>
+              <ListasCautelares
+                operacion={borrador}
+                titulo="h2"
+                alDetener={() => {
+                  sucio.current = false;
+                  navegar('/bandeja');
+                }}
+              />
+            </Card>
+          )}
+          <PanelLiquidacion borrador={borrador} />
+        </div>
       </div>
     </Pagina>
   );

@@ -1,8 +1,10 @@
-import { LogoutOutlined } from '@ant-design/icons';
+import { LogoutOutlined, StarOutlined } from '@ant-design/icons';
 import { Layout, Menu } from 'antd';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useSesion } from '@/providers/SesionProvider';
+import { CATALOGOS } from '@/domain/configuracion';
+import { usePreferencias } from '@/providers/PreferenciasProvider';
+import { useSesion, useUsuario } from '@/providers/SesionProvider';
 import { seccionActiva, useSecciones } from './navegacion';
 import './MenuLateral.css';
 
@@ -14,10 +16,16 @@ interface Props {
 /** Menú angosto. El logo lo despliega al pasar el cursor y, con un clic, lo deja fijo. */
 export function MenuLateral({ fijo, alFijar }: Props) {
   const [asomado, setAsomado] = useState(false);
+  // Desplegado, los favoritos van en el menú; angosto, en una ventana al lado
+  const [desplegados, setDesplegados] = useState(['favoritos']);
+  const [emergentes, setEmergentes] = useState<string[]>([]);
   const secciones = useSecciones();
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const { salir } = useSesion();
+  const { puede } = useUsuario();
+  const { favoritos } = usePreferencias();
+  const accesos = puede('configurar') ? CATALOGOS.filter((c) => favoritos.includes(c.id)) : [];
   const abierto = fijo || asomado;
 
   return (
@@ -48,13 +56,31 @@ export function MenuLateral({ fijo, alFijar }: Props) {
           theme="dark"
           mode="inline"
           selectedKeys={[seccionActiva(pathname)]}
+          openKeys={abierto ? desplegados : emergentes}
+          onOpenChange={abierto ? setDesplegados : setEmergentes}
           onClick={({ key }) => navegar(key)}
-          items={secciones.map((s) => ({
-            key: s.ruta,
-            icon: s.icono,
-            label: s.nombre,
-            title: s.nombre,
-          }))}
+          items={[
+            ...secciones.map((s) => ({
+              key: s.ruta,
+              icon: s.icono,
+              label: s.nombre,
+              title: s.nombre,
+            })),
+            ...(accesos.length
+              ? [
+                  {
+                    key: 'favoritos',
+                    icon: <StarOutlined />,
+                    label: 'Favoritos',
+                    popupClassName: 'menu-lateral__accesos',
+                    children: accesos.map((c) => ({
+                      key: `/configuracion/${c.id}`,
+                      label: c.nombre,
+                    })),
+                  },
+                ]
+              : []),
+          ]}
         />
         <Menu
           className="menu-lateral__salir"

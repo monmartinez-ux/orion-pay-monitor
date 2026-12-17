@@ -16,17 +16,6 @@
 .pagina__portada :focus-visible {
   outline-color: #fff;
 }
-.pagina__fecha {
-  color: #dde4ff;
-  font-size: 0.8125rem;
-}
-.pagina__dia.ant-tag {
-  margin-left: var(--orion-e2);
-  border-color: rgb(255 255 255 / 0.5);
-  border-radius: 1rem;
-  background: none;
-  color: inherit;
-}
 .pagina__cabeza {
   display: flex;
   flex-wrap: wrap;
@@ -47,7 +36,9 @@
   grid-template-columns: minmax(17rem, 2fr) 5fr;
   gap: var(--orion-e6);
 }
+/* Las rejillas responden al ancho real: cambia al abrir el menú lateral */
 .pagina__contenido {
+  container: contenido / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--orion-e5);

@@ -2,10 +2,11 @@
  * Respuestas simuladas del asistente: reconoce palabras clave y responde con los datos
  * de ese momento. En producción, `pagosApi.consultarAsistente` llamaría al servicio de IA.
  */
-import { dinero, duracion, fecha, llano, plural } from '@/domain/formato';
-import { ETAPAS, HOY, SLA } from '@/domain/parametros';
+import { dinero, duracion, fecha, hora as enHora, llano, plural } from '@/domain/formato';
+import { ETAPAS, HOY } from '@/domain/parametros';
 import { esTareaDe, estaAbierta, porUrgencia } from '@/domain/reglas';
 import type { OperacionVista, RespuestaAsistente, UsuarioId } from '@/types/pagos';
+import { responderGerencia } from './gerencia';
 import { contexto, obtenerAlertas, todasLasOperaciones } from './servidor';
 
 const suma = (l: OperacionVista[]) => dinero(l.reduce((s, o) => s + o.valor, 0));
@@ -29,11 +30,15 @@ function listado(
 }
 
 export function responder(pregunta: string, yo: UsuarioId): RespuestaAsistente {
-  const { catalogos, ahora, hora, tareasDe, menosCarga, nombre } = contexto();
+  const { catalogos, ahora, tiempos, hora, tareasDe, menosCarga, nombre } = contexto();
   const t = llano(pregunta);
   const dichas = palabras(pregunta);
   const hay = (...raices: string[]) => raices.some((r) => t.includes(r));
   const jefe = catalogos.usuarios[yo].permisos.includes('supervisar');
+  if (catalogos.usuarios[yo].permisos.includes('analizar')) {
+    const mensual = responderGerencia(t);
+    if (mensual) return { texto: mensual };
+  }
   const todas = todasLasOperaciones();
   const hoy = todas.filter((o) => !o.dia);
   const abiertas = hoy.filter((o) => (jefe ? estaAbierta(o) : esTareaDe(o, yo))).sort(porUrgencia);
@@ -82,12 +87,12 @@ export function responder(pregunta: string, yo: UsuarioId): RespuestaAsistente {
   }
   // 4. Temas
   if (hay('cierr', 'falta para', 'que hora')) {
-    const m = SLA.cierreBanco - ahora;
+    const m = tiempos.cierreBanco - ahora;
     return {
       texto:
         m > 0
-          ? `Faltan **${duracion(m)}** para el cierre bancario, que es a las 3:00 p. m. Ahora son las ${hora}`
-          : `El banco cerró hace **${duracion(m)}**, a las 3:00 p. m.`,
+          ? `Faltan **${duracion(m)}** para el cierre bancario, que es a las ${enHora(tiempos.cierreBanco)} Ahora son las ${hora}`
+          : `El banco cerró hace **${duracion(m)}**, a las ${enHora(tiempos.cierreBanco)}`,
     };
   }
   if (hay('color', 'significa', 'semaforo'))
@@ -104,6 +109,13 @@ export function responder(pregunta: string, yo: UsuarioId): RespuestaAsistente {
       accion: jefe && n > 1 ? { tipo: 'repartir', texto: 'Repartir carga', id: mas } : undefined,
     };
   }
+  if (hay('cautelar', 'restrictiv', 'sarlaft', 'coincid', 'homonim', 'ofac'))
+    return listado(
+      hoy.filter((x) => x.listas.resultado === 'posible' && estaAbierta(x)),
+      'operación con posible coincidencia en listas cautelares',
+      'operaciones con posible coincidencia en listas cautelares',
+      'No hay coincidencias por resolver en listas cautelares.',
+    );
   if (hay('critic', 'vencid', 'atrasad'))
     return listado(
       abiertas.filter((x) => x.plazo.nivel === 3),

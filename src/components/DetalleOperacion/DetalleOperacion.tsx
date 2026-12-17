@@ -1,11 +1,16 @@
 import { MailOutlined } from '@ant-design/icons';
-import { Alert, Descriptions, Modal, Skeleton, Tabs, Timeline } from 'antd';
+import { Alert, Descriptions, Modal, Segmented, Skeleton, Tabs, Timeline } from 'antd';
 import { useEffect, useState } from 'react';
+import { ComprobanteContable } from '@/components/ComprobanteContable/ComprobanteContable';
 import { DatosFactura, DatosInstruccion, Firmas } from '@/components/DatosOperacion/DatosOperacion';
 import { EstadoVacio } from '@/components/EstadoVacio/EstadoVacio';
 import { EtiquetaEtapa } from '@/components/EtiquetaEtapa/EtiquetaEtapa';
 import { IndicadorPlazo } from '@/components/IndicadorPlazo/IndicadorPlazo';
+import { ListasCautelares } from '@/components/ListasCautelares/ListasCautelares';
 import { RecorridoOperacion } from '@/components/RecorridoOperacion/RecorridoOperacion';
+import { ReporteOperacion } from '@/components/ReporteOperacion/ReporteOperacion';
+import { VisorReporte } from '@/components/VisorReporte/VisorReporte';
+import { comprobantesDe, type Comprobante } from '@/domain/contabilidad';
 import { dinero, fecha, hora } from '@/domain/formato';
 import { NIVELES } from '@/domain/parametros';
 import { liquidar } from '@/domain/reglas';
@@ -23,6 +28,7 @@ export function DetalleOperacion() {
   const abierto = panel?.tipo === 'detalle';
   // Conserva la última operación mientras el diálogo termina de cerrarse
   const [id, setId] = useState<string>();
+  const [reporte, setReporte] = useState(false);
   const idActual = abierto ? panel.id : id;
   const { data: o } = useOperacion(idActual);
   const { mutate: marcarVista } = useMarcarVista();
@@ -35,53 +41,74 @@ export function DetalleOperacion() {
 
   const nivel = o && !o.plazo.cerrada ? NIVELES[o.plazo.nivel].clave : 'atiempo';
   return (
-    <Modal
-      open={abierto}
-      onCancel={cerrar}
-      width="min(48rem, calc(100vw - 2rem))"
-      centered
-      destroyOnHidden
-      className={`detalle-operacion detalle-operacion--${nivel}`}
-      title={
-        o && (
-          <div className="detalle-operacion__cabeza">
-            <div>
-              {o.proveedorNombre}
-              <p className="detalle-operacion__subtitulo">
-                {o.id} · {o.lineas[0].desc}
-              </p>
+    <>
+      <Modal
+        open={abierto}
+        onCancel={cerrar}
+        width="min(48rem, calc(100vw - 2rem))"
+        centered
+        destroyOnHidden
+        className={`detalle-operacion detalle-operacion--${nivel}`}
+        title={
+          o && (
+            <div className="detalle-operacion__cabeza">
+              <div>
+                {o.proveedorNombre}
+                <p className="detalle-operacion__subtitulo">
+                  {o.id} · {o.lineas[0].desc}
+                </p>
+              </div>
+              <p className="detalle-operacion__valor">{dinero(o.valor)}</p>
             </div>
-            <p className="detalle-operacion__valor">{dinero(o.valor)}</p>
-          </div>
-        )
-      }
-      footer={o && <PieDetalle key={`${o.id}-${o.etapa}`} operacion={o} />}
-    >
-      {o ? (
-        <>
-          <div className="detalle-operacion__estado">
-            <EtiquetaEtapa etapa={o.etapa} />
-            <IndicadorPlazo operacion={o} />
-          </div>
-          <Tabs
-            key={o.id}
-            className="detalle-operacion__pestanas"
-            items={[
-              { key: 'resumen', label: 'Resumen', children: <Resumen operacion={o} /> },
-              { key: 'valor', label: 'Liquidación', children: <DesgloseValor operacion={o} /> },
-              { key: 'historial', label: 'Historial', children: <Historial operacion={o} /> },
-              {
-                key: 'correos',
-                label: `Correos (${o.correos.length})`,
-                children: <Correos operacion={o} />,
-              },
-            ]}
-          />
-        </>
-      ) : (
-        <Skeleton active paragraph={{ rows: 8 }} />
+          )
+        }
+        footer={
+          o && (
+            <PieDetalle
+              key={`${o.id}-${o.etapa}`}
+              operacion={o}
+              alGenerarReporte={() => setReporte(true)}
+            />
+          )
+        }
+      >
+        {o ? (
+          <>
+            <div className="detalle-operacion__estado">
+              <EtiquetaEtapa etapa={o.etapa} />
+              <IndicadorPlazo operacion={o} />
+            </div>
+            <Tabs
+              key={o.id}
+              className="detalle-operacion__pestanas"
+              items={[
+                { key: 'resumen', label: 'Resumen', children: <Resumen operacion={o} /> },
+                { key: 'valor', label: 'Liquidación', children: <DesgloseValor operacion={o} /> },
+                { key: 'historial', label: 'Historial', children: <Historial operacion={o} /> },
+                {
+                  key: 'correos',
+                  label: `Correos (${o.correos.length})`,
+                  children: <Correos operacion={o} />,
+                },
+              ]}
+            />
+          </>
+        ) : (
+          <Skeleton active paragraph={{ rows: 8 }} />
+        )}
+      </Modal>
+      {/* El reporte se abre encima: al cerrarlo, la persona sigue en la operación */}
+      {o && (
+        <VisorReporte
+          abierto={reporte}
+          alCerrar={() => setReporte(false)}
+          titulo={`Reporte de ${o.id}`}
+          archivo={`ORION_${o.pago ? `Comprobante_${o.pago.egreso}` : `Operacion_${o.id}`}`}
+        >
+          <ReporteOperacion operacion={o} />
+        </VisorReporte>
       )}
-    </Modal>
+    </>
   );
 }
 
@@ -109,6 +136,7 @@ function Resumen({ operacion: o }: Props) {
           <Firmas operacion={o} />
         </section>
       )}
+      <ListasCautelares operacion={o} />
       <section>
         <h3>Factura</h3>
         <DatosFactura operacion={o} />
@@ -124,8 +152,10 @@ function Resumen({ operacion: o }: Props) {
 }
 
 function DesgloseValor({ operacion: o }: Props) {
-  const { proveedores } = useCatalogos();
-  const r = liquidar(o, proveedores[o.proveedor]);
+  const catalogos = useCatalogos();
+  const [tipo, setTipo] = useState<Comprobante['tipo']>(o.pago ? 'egreso' : 'causacion');
+  const r = liquidar(o, catalogos.proveedores[o.proveedor]);
+  const comprobante = comprobantesDe(o, catalogos).find((c) => c.tipo === tipo);
   const filas: [string, string][] = [
     ['Base', dinero(r.base)],
     ['IVA', dinero(r.iva)],
@@ -149,6 +179,27 @@ function DesgloseValor({ operacion: o }: Props) {
           {n}
         </p>
       ))}
+      <section className="detalle-operacion__contable">
+        <div className="detalle-operacion__contable-cabeza">
+          <h3>Comprobante contable</h3>
+          <Segmented
+            size="small"
+            aria-label="Comprobante"
+            value={tipo}
+            onChange={setTipo}
+            options={[
+              { value: 'causacion', label: 'Factura' },
+              { value: 'egreso', label: 'Pago' },
+            ]}
+          />
+        </div>
+        <p>
+          {tipo === 'causacion'
+            ? 'Registra la deuda con el proveedor y los impuestos de la factura.'
+            : 'Registra la salida de dinero del banco y deja la deuda en cero.'}
+        </p>
+        {comprobante && <ComprobanteContable comprobante={comprobante} />}
+      </section>
     </>
   );
 }

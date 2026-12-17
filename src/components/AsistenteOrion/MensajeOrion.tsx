@@ -11,9 +11,9 @@ import { useUsuario } from '@/providers/SesionProvider';
 import type { RespuestaAsistente } from '@/types/pagos';
 
 const EXPLICACION = [
-  [3, 'Venció el plazo de 2 horas. Se avisa a jefatura.'],
-  [2, 'Quedan 20 minutos o menos. Se envía un correo.'],
-  [1, 'Quedan 30 minutos o menos.'],
+  [3, 'Venció el plazo. Se avisa a jefatura.'],
+  [2, 'Está por vencer. Se envía un correo.'],
+  [1, 'Conviene tenerla presente.'],
 ] as const;
 
 /** Convierte **texto** en negrita, sin interpretar HTML. */
@@ -26,13 +26,20 @@ const ConNegritas = ({ texto }: { texto: string }) => (
 );
 
 export function Sugerencias({ alElegir }: { alElegir: (pregunta: string) => void }) {
-  const { esJefe } = useUsuario();
-  const preguntas = [
-    '¿Qué atiendo primero?',
-    esJefe ? '¿Quién tiene más carga?' : '¿Qué está por vencer?',
-    '¿Cuánto se ha pagado hoy?',
-    '¿Cuánto falta para el cierre?',
-  ];
+  const { esJefe, esGerencia } = useUsuario();
+  const preguntas = esGerencia
+    ? [
+        '¿Cómo va el mes?',
+        '¿Por qué se incumple?',
+        '¿Qué día hay más carga?',
+        '¿Qué puedo mejorar?',
+      ]
+    : [
+        '¿Qué atiendo primero?',
+        esJefe ? '¿Quién tiene más carga?' : '¿Qué está por vencer?',
+        '¿Cuánto se ha pagado hoy?',
+        '¿Cuánto falta para el cierre?',
+      ];
   return (
     <div className="orion__sugerencias">
       {preguntas.map((p) => (

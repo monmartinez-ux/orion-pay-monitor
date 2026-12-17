@@ -102,6 +102,22 @@
 .detalle-operacion__dia {
   margin: 0 0 var(--orion-e4);
 }
+.detalle-operacion__contable {
+  margin-top: var(--orion-e5);
+}
+.detalle-operacion__contable > p {
+  margin-bottom: var(--orion-e4);
+  color: var(--orion-tinta2);
+}
+.detalle-operacion__contable-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--orion-e4);
+}
+.detalle-operacion__contable-cabeza h3 {
+  margin: 0;
+}
 .detalle-operacion__movimiento {
   display: grid;
   grid-template-columns: 5rem 1fr;
@@ -130,6 +146,16 @@
   color: var(--orion-acento-texto);
 }
 @media (max-width: 48rem) {
+  .detalle-operacion .ant-modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 1rem);
+  }
+  .detalle-operacion .ant-modal-body {
+    flex: 0 1 32rem;
+    height: auto;
+    min-height: 0;
+  }
   .detalle-operacion__pestanas > .ant-tabs-content-holder {
     padding-inline: var(--orion-e3);
   }

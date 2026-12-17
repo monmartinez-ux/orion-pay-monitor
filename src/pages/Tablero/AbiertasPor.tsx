@@ -7,11 +7,10 @@ import { useCatalogos } from '@/hooks/usePagos';
 import type { Filtros, OperacionVista } from '@/types/pagos';
 import './AbiertasPor.css';
 
-type Corte = 'negocio' | 'tipo' | 'cliente';
+type Corte = 'negocio' | 'tipo';
 const CLAVE: Record<Corte, (o: OperacionVista) => string> = {
   negocio: (o) => o.negocio,
   tipo: (o) => o.proveedorTipo,
-  cliente: (o) => o.cliente,
 };
 
 interface Props {
@@ -21,7 +20,7 @@ interface Props {
   alCambiarCorte: () => void;
 }
 
-/** Valor abierto por negocio, tipo de proveedor o cliente. Cada fila filtra la tabla. */
+/** Valor abierto por negocio o tipo de proveedor. Cada fila filtra la tabla. */
 export function AbiertasPor({ operaciones, filtros, alElegir, alCambiarCorte }: Props) {
   const { negocios } = useCatalogos();
   const [corte, setCorte] = useState<Corte>('negocio');
@@ -51,7 +50,6 @@ export function AbiertasPor({ operaciones, filtros, alElegir, alCambiarCorte }: 
           options={[
             { value: 'negocio', label: 'Negocio' },
             { value: 'tipo', label: 'Proveedor' },
-            { value: 'cliente', label: 'Cliente' },
           ]}
         />
       }

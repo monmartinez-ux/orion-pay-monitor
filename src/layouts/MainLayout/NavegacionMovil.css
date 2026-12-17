@@ -13,7 +13,8 @@
 }
 .navegacion-movil__enlace {
   display: grid;
-  flex: 1;
+  flex: 1 1 auto;
+  align-content: start;
   justify-items: center;
   gap: var(--orion-e1);
   padding: var(--orion-e2) var(--orion-e1);
@@ -22,6 +23,7 @@
   background: none;
   color: #cdd6f1;
   font-size: 0.75rem;
+  white-space: nowrap;
 }
 .navegacion-movil__enlace:focus-visible {
   outline-color: #fff;

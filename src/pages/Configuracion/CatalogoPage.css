@@ -1,0 +1,12 @@
+.catalogo__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--orion-e2) var(--orion-e4);
+  margin-bottom: var(--orion-e4);
+  color: var(--orion-tinta2);
+}
+.catalogo__buscar.ant-input-affix-wrapper {
+  width: min(20rem, 100%);
+}

@@ -51,6 +51,9 @@ const claro = {
   kpiAdvertencia: '#fdeaca',
   kpiHecho: '#c7eada',
   kpiDevuelta: '#e3d5f8',
+  // Gráficas: dentro y fuera de plazo. Se distinguen también con daltonismo
+  serieATiempo: '#2f55e0',
+  serieTarde: '#d65c8a',
   degradadoBoton: 'linear-gradient(180deg, #4368ee 0%, #2f55e0 100%)',
   degradadoPortada: 'linear-gradient(112deg, #14245a 0%, #2744b4 52%, #3854d4 100%)',
   sombra: '0 0.0625rem 0.125rem rgb(27 33 80 / 0.05), 0 0.5rem 1.5rem rgb(27 33 80 / 0.06)',
@@ -92,6 +95,8 @@ const oscuro: Paleta = {
   kpiAdvertencia: '#3d3120',
   kpiHecho: '#143a35',
   kpiDevuelta: '#33285a',
+  serieATiempo: '#4f74f5',
+  serieTarde: '#d0648e',
   degradadoBoton: 'linear-gradient(180deg, #4268ea 0%, #2f55e0 100%)',
   degradadoPortada: 'linear-gradient(112deg, #101c44 0%, #223a96 55%, #3f5ccf 100%)',
   sombra: 'none',
@@ -109,9 +114,8 @@ export const paletas: Record<Tema, Paleta> = { claro, oscuro };
 const nombreCss = (clave: string) =>
   `--orion-${clave.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`)}`;
 
-/** Publica los tokens como variables CSS en la raíz del documento. */
-export function aplicarTokens(tema: Tema) {
-  const raiz = document.documentElement;
+/** Publica los tokens como variables CSS. Un reporte los aplica solo a su hoja, siempre clara. */
+export function aplicarTokens(tema: Tema, raiz = document.documentElement) {
   Object.entries({ ...base, ...paletas[tema] }).forEach(([k, v]) =>
     raiz.style.setProperty(nombreCss(k), v),
   );

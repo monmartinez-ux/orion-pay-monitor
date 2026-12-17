@@ -1,8 +1,7 @@
 import { duracion } from '@/domain/formato';
-import { SLA } from '@/domain/parametros';
 
-export function CierreBancario({ ahora }: { ahora: number }) {
-  const m = SLA.cierreBanco - ahora;
+export function CierreBancario({ ahora, cierre }: { ahora: number; cierre: number }) {
+  const m = cierre - ahora;
   return m > 0 ? (
     <p>
       Faltan <strong>{duracion(m)}</strong> para el cierre bancario

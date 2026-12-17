@@ -24,13 +24,13 @@ const COLOR: Partial<Record<Etapa, ColorKpi>> = { devuelta: 'devuelta', pagada: 
 
 /** Vista de jefatura: qué vence, quién tiene la carga y todas las operaciones. */
 export function TableroPage() {
-  const { esJefe } = useUsuario();
+  const { esJefe, inicio } = useUsuario();
   const { data } = useJornada();
   const { reciente } = useTiempoReal();
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_VACIOS);
   const tabla = useRef<HTMLDivElement>(null);
 
-  if (!esJefe) return <Navigate to="/bandeja" replace />;
+  if (!esJefe) return <Navigate to={inicio} replace />;
   if (!data)
     return (
       <Pagina titulo="Pagos de hoy" subtitulo="Cargando operaciones" variante="tablero">
@@ -57,7 +57,7 @@ export function TableroPage() {
       titulo="Pagos de hoy"
       subtitulo={
         <>
-          <CierreBancario ahora={data.ahora} />
+          <CierreBancario ahora={data.ahora} cierre={data.tiempos.cierreBanco} />
           <div className="tablero__avance">
             <Progress
               status="normal"
@@ -76,7 +76,7 @@ export function TableroPage() {
           </div>
         </>
       }
-      extra={<MapaVencimientos operaciones={ops} ahora={data.ahora} />}
+      extra={<MapaVencimientos operaciones={ops} ahora={data.ahora} tiempos={data.tiempos} />}
     >
       <section
         className="tablero__totales"
@@ -114,6 +114,7 @@ export function TableroPage() {
         >
           <RequierenAtencion
             operaciones={alertadas}
+            aviso={data.tiempos.advertencia}
             alVerTodas={() => {
               setFiltros({ ...FILTROS_VACIOS, nivel: '2+' });
               tabla.current?.scrollIntoView({ block: 'start' });
@@ -131,9 +132,7 @@ export function TableroPage() {
           operaciones={ops}
           filtros={filtros}
           alElegir={alternar}
-          alCambiarCorte={() =>
-            setFiltros({ ...filtros, negocio: '', tipo: '', cliente: '', dia: '' })
-          }
+          alCambiarCorte={() => setFiltros({ ...filtros, negocio: '', tipo: '', dia: '' })}
         />
       </div>
       <div ref={tabla} className="tablero__tabla">

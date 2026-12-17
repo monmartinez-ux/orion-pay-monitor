@@ -5,31 +5,33 @@ import { EstadoVacio } from '@/components/EstadoVacio/EstadoVacio';
 import { ICONO_NIVEL } from '@/components/iconos';
 import { dinero, fecha, hora } from '@/domain/formato';
 import { HOY, NIVELES } from '@/domain/parametros';
-import { useMarcarAlertasLeidas } from '@/hooks/usePagos';
+import { useJornada, useMarcarAlertasLeidas } from '@/hooks/usePagos';
 import { usePaneles } from '@/providers/PanelesProvider';
 import { useUsuario } from '@/providers/SesionProvider';
-import type { Alerta } from '@/types/pagos';
+import type { Alerta, Tiempos } from '@/types/pagos';
 import './PanelAlertas.css';
 
-const REGLAS = [
+/** Los tiempos son los que jefatura definió en Configuración. */
+const reglas = (t: Tiempos) => [
   [
     'Informativa',
-    'A 1 h 30 min de iniciada la etapa, y en cada asignación. Solo en la plataforma.',
+    `${t.informativa} min antes de vencer, y en cada asignación. Solo en la plataforma.`,
   ],
   [
     'Advertencia',
-    'A 1 h 40 min. Correo de recordatorio, que en autorización se repite cada 20 min.',
+    `${t.advertencia} min antes de vencer. Correo de recordatorio, que en autorización se repite cada ${t.recordatorioCada} min.`,
   ],
-  ['Crítica', 'A las 2 h. Se escala por correo a jefatura.'],
+  ['Crítica', 'Al vencer el plazo de la etapa. Se escala por correo a jefatura.'],
   [
     'Cierre bancario',
-    'Desde las 2:30 p. m., todo lo que se paga hoy sube a advertencia; a las 3:00 p. m., a crítica.',
+    `Desde las ${hora(t.cierreBanco - t.avisoCierre)}, todo lo que se paga hoy sube a advertencia; a las ${hora(t.cierreBanco)}, a crítica.`,
   ],
 ];
 
 export function PanelAlertas({ alertas }: { alertas: Alerta[] }) {
   const { panel, cerrar } = usePaneles();
   const { id: usuario } = useUsuario();
+  const { data } = useJornada();
   const leerTodas = useMarcarAlertasLeidas();
   const [nivel, setNivel] = useState(0);
 
@@ -90,7 +92,7 @@ export function PanelAlertas({ alertas }: { alertas: Alerta[] }) {
             label: 'Cuándo se genera cada alerta',
             children: (
               <dl>
-                {REGLAS.map(([t, d]) => (
+                {(data ? reglas(data.tiempos) : []).map(([t, d]) => (
                   <div key={t}>
                     <dt>{t}</dt>
                     <dd>{d}</dd>

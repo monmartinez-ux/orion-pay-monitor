@@ -54,6 +54,9 @@
     background-color 0.2s,
     border-color 0.2s;
 }
+.acceso__perfil:first-child {
+  grid-column: 1 / -1;
+}
 .acceso__perfil .ant-radio {
   align-self: flex-start;
   margin-top: 0.1875rem;

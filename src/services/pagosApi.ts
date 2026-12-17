@@ -7,9 +7,12 @@ import type {
   ConsultaOperaciones,
   Decision,
   PasoCorregible,
+  Tiempos,
   UsuarioId,
 } from '@/types/pagos';
 import { responder } from './mock/asistente';
+import { obtenerTabla } from './mock/configuracion';
+import { MESES, obtenerResumen } from './mock/gerencia';
 import * as servidor from './mock/servidor';
 
 export { ErrorValidacion } from './mock/servidor';
@@ -43,6 +46,12 @@ export const pagosApi = {
   sincronizar: (usuario: UsuarioId, conActividad: boolean) =>
     responderEn(LECTURA, () => servidor.sincronizar(usuario, conActividad)),
 
+  obtenerMeses: () => responderEn(LECTURA, () => MESES),
+  obtenerResumen: (mes: string) => responderEn(LECTURA, () => obtenerResumen(mes)),
+  obtenerTabla: (catalogo: string) => responderEn(LECTURA, () => obtenerTabla(catalogo)),
+
+  guardarTiempos: (tiempos: Tiempos, usuario: UsuarioId) =>
+    responderEn(ESCRITURA, () => servidor.guardarTiempos(tiempos, usuario)),
   leerFactura: (proveedor: string) => responderEn(ESCRITURA, () => servidor.leerFactura(proveedor)),
   guardarOperacion: (d: Borrador, usuario: UsuarioId) =>
     responderEn(ESCRITURA, () => servidor.guardarOperacion(d, usuario)),
@@ -55,6 +64,10 @@ export const pagosApi = {
     texto: string;
     paso: PasoCorregible;
   }) => responderEn(ESCRITURA, () => servidor.decidir(p.id, p.usuario, p.tipo, p.texto, p.paso)),
+  consultarListas: (id: string, usuario: UsuarioId) =>
+    responderEn(ESCRITURA, () => servidor.consultarListas(id, usuario)),
+  resolverListas: (p: { id: string; usuario: UsuarioId; homonimo: boolean; texto: string }) =>
+    responderEn(ESCRITURA, () => servidor.resolverListas(p.id, p.usuario, p.homonimo, p.texto)),
   reasignar: (p: { ids: string[]; destino: UsuarioId; usuario: UsuarioId }) =>
     responderEn(ESCRITURA, () => servidor.reasignar(p.ids, p.destino, p.usuario)),
   recordar: (id: string, usuario: UsuarioId) =>

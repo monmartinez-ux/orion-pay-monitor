@@ -1,6 +1,7 @@
 import {
   ArrowRightOutlined,
   CheckOutlined,
+  FileTextOutlined,
   MailOutlined,
   RollbackOutlined,
   TeamOutlined,
@@ -24,12 +25,24 @@ export const ACCION: Record<string, string> = {
 };
 
 /** Botones según lo que la persona puede hacer con la operación. */
-export function PieDetalle({ operacion: o }: { operacion: OperacionVista }) {
+export function PieDetalle({
+  operacion: o,
+  alGenerarReporte,
+}: {
+  operacion: OperacionVista;
+  alGenerarReporte: () => void;
+}) {
   const usuario = useUsuario();
   const { cerrar, abrirReasignar } = usePaneles();
   const navegar = useNavigate();
   const recordar = useRecordar();
   const [decision, setDecision] = useState<Decision | null>(null);
+
+  const reporte = (
+    <Button className="pie-detalle__reporte" icon={<FileTextOutlined />} onClick={alGenerarReporte}>
+      Generar reporte
+    </Button>
+  );
 
   if (decision)
     return <FormularioDecision operacion={o} tipo={decision} alVolver={() => setDecision(null)} />;
@@ -37,6 +50,7 @@ export function PieDetalle({ operacion: o }: { operacion: OperacionVista }) {
   if (o.etapa === 'autorizacion' && firmaPendiente(o, usuario.id)) {
     return (
       <div className="pie-detalle">
+        {reporte}
         <Button danger onClick={() => setDecision('rechazar')}>
           Rechazar
         </Button>
@@ -52,6 +66,7 @@ export function PieDetalle({ operacion: o }: { operacion: OperacionVista }) {
   if (o.asig === usuario.id && estaAbierta(o)) {
     return (
       <div className="pie-detalle">
+        {reporte}
         <Button
           type="primary"
           icon={<ArrowRightOutlined />}
@@ -68,6 +83,7 @@ export function PieDetalle({ operacion: o }: { operacion: OperacionVista }) {
   if (usuario.esJefe && o.etapa === 'autorizacion') {
     return (
       <div className="pie-detalle">
+        {reporte}
         <Button
           type="primary"
           icon={<MailOutlined />}
@@ -83,6 +99,7 @@ export function PieDetalle({ operacion: o }: { operacion: OperacionVista }) {
     const de = o.asig;
     return (
       <div className="pie-detalle">
+        {reporte}
         <Button type="primary" icon={<TeamOutlined />} onClick={() => abrirReasignar(de, [o.id])}>
           Reasignar
         </Button>
@@ -91,6 +108,7 @@ export function PieDetalle({ operacion: o }: { operacion: OperacionVista }) {
   }
   return (
     <div className="pie-detalle">
+      {reporte}
       <Button onClick={cerrar}>Cerrar</Button>
     </div>
   );

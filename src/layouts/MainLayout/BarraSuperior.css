@@ -38,6 +38,22 @@
   align-items: center;
   gap: var(--orion-e2);
 }
+.barra-superior__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--orion-e5);
+  min-width: 0;
+}
+.barra-superior__sesion {
+  display: flex;
+  align-items: center;
+  gap: var(--orion-e2);
+}
+.barra-superior__sesion strong {
+  margin-left: auto;
+  color: var(--orion-tinta);
+  font-weight: 600;
+}
 .barra-superior__boton {
   display: flex;
   align-items: center;
@@ -119,6 +135,9 @@
   }
   .barra-superior__acciones {
     gap: 0;
+  }
+  .barra-superior__marca {
+    gap: var(--orion-e3);
   }
   .barra-superior__texto,
   .barra-superior__usuario {

@@ -20,7 +20,7 @@ npm run typecheck
 npm run build      # genera dist/
 ```
 
-Acceso directo por perfil: `?perfil=emoreno` (jefe), `mcastro` (analista), `lgomez` (autorizadora) o `jrios` (tesorero).
+Acceso directo por perfil: `?perfil=psalazar` (gerencia), `emoreno` (jefe), `mcastro` (analista), `lgomez` (autorizadora) o `jrios` (tesorero).
 
 ## Publicar
 `npm run build` y suba el contenido de `dist/`. Las rutas usan `#` y los archivos son relativos, así que funciona en GitHub Pages sin configurar nada. Si publica desde una rama, incluya un archivo vacío `.nojekyll`. No suba el código fuente como sitio: el navegador necesita la versión compilada.
@@ -30,13 +30,13 @@ Acceso directo por perfil: `?perfil=emoreno` (jefe), `mcastro` (analista), `lgom
 | --- | --- |
 | `src/app` | Proveedores raíz y rutas |
 | `src/layouts/MainLayout` | Barra superior, menú lateral, navegación móvil y barra de demostración |
-| `src/pages` | Acceso, Tablero, Bandeja, Histórico y Operación |
-| `src/components` | Piezas compartidas: etiquetas, plazos, detalle, alertas, Orión |
+| `src/pages` | Acceso, Gerencia, Tablero, Bandeja, Histórico, Operación y Configuración |
+| `src/components` | Piezas compartidas: etiquetas, plazos, detalle, comprobante contable, visor de reportes, alertas, Orión |
 | `src/hooks/usePagos.ts` | Todas las consultas y mutaciones |
 | `src/services/pagosApi.ts` | Única puerta a los datos |
 | `src/services/mock` | Servidor simulado |
-| `src/domain` | Reglas sin React: plazos, liquidación, validación |
-| `src/types/pagos.ts` | Contrato de datos |
+| `src/domain` | Reglas sin React: plazos, liquidación, asientos contables, catálogos, validación |
+| `src/types` | Contrato de datos |
 | `src/theme` | Tokens, tema de Ant Design y CSS global |
 
 ## Conectar el backend
@@ -47,6 +47,15 @@ Acceso directo por perfil: `?perfil=emoreno` (jefe), `mcastro` (analista), `lgom
 5. Reemplace el selector de perfiles por el inicio de sesión real en `SesionProvider` y `pages/Acceso`.
 6. Conecte el asistente en `pagosApi.consultarAsistente`.
 7. Quite `BarraDemo` de `MainLayout` y la carpeta `services/mock`. La fecha de la demo (`HOY`) está en `src/domain/parametros.ts`; las tarifas y plazos también.
+
+## Dónde ajustar
+- Cliente (nombre, NIT, logo): `src/domain/cliente.ts` y `public/img/cliente_simbolo.svg`.
+- Catálogos, grupos y favoritos iniciales: `src/domain/configuracion.ts`. El menú, la búsqueda y las páginas los toman de ahí.
+- Listas cautelares: textos en `src/domain/listas.ts` y coincidencias de ejemplo (`COINCIDENCIAS`) en `src/services/mock/semillas.ts`. El caso es PAG-000145, perfil Marcela Castro.
+- Plazos, alertas, festivos y cierre bancario iniciales: `src/domain/parametros.ts`. Jefatura los cambia en Configuración, Tiempos y alertas.
+- Cuentas contables: `src/domain/contabilidad.ts`. Son un ejemplo; contabilidad debe confirmarlas.
+- Datos de gerencia: `src/services/mock/gerencia.ts`.
+- Reportes: `ReporteOperacion` y `ReporteGerencia`. El PDF lo genera el diálogo de impresión del navegador, sin librerías.
 
 ## Criterios de diseño
 - Rojo y ámbar significan urgencia y nada más. Siempre van con icono y texto.

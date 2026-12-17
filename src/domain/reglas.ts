@@ -2,6 +2,8 @@
 import type {
   Borrador,
   Catalogos,
+  Etapa,
+  EtapaAbierta,
   Liquidacion,
   Nivel,
   Operacion,
@@ -9,12 +11,14 @@ import type {
   Paso,
   Plazo,
   Proveedor,
+  Tiempos,
   UsuarioId,
 } from '@/types/pagos';
 import { dinero, duracion, esHabil, fecha, hora, siguienteHabil } from './formato';
-import { CONCEPTOS, ETAPAS_ABIERTAS, HOY, RETEIVA_PCT, SLA } from './parametros';
+import { CONCEPTOS, ETAPAS_ABIERTAS, HOY, RETEIVA_PCT } from './parametros';
 
-export const estaAbierta = (o: Pick<Operacion, 'etapa'>) => ETAPAS_ABIERTAS.includes(o.etapa);
+export const estaAbierta = (o: Pick<Operacion, 'etapa'>) =>
+  (ETAPAS_ABIERTAS as Etapa[]).includes(o.etapa);
 export const firmaPendiente = (o: Operacion, u: UsuarioId) =>
   o.firmas.some((f) => f.u === u && !f.h);
 export const firmasFaltantes = (o: Operacion) => o.firmas.filter((f) => !f.h).map((f) => f.u);
@@ -26,15 +30,19 @@ export const porUrgencia = (a: OperacionVista, b: OperacionVista) =>
 export const pasoDe = (o: Operacion): Paso =>
   o.etapa === 'devuelta' ? (o.paso ?? 'registro') : (o.etapa as Paso);
 
-/** Nivel de alerta según el tiempo usado de la etapa. */
-export function nivelSla(usado: number): Nivel {
-  if (usado >= SLA.critica) return 3;
-  if (usado >= SLA.advertencia) return 2;
-  return usado >= SLA.informativa ? 1 : 0;
+/** Minutos que tiene la etapa en la que está la operación. */
+export const plazoDe = (o: Pick<Operacion, 'etapa'>, t: Tiempos) =>
+  t.plazos[o.etapa as EtapaAbierta];
+
+/** Nivel de alerta según los minutos que faltan para vencer. */
+export function nivelSla(resta: number, t: Tiempos): Nivel {
+  if (resta <= 0) return 3;
+  if (resta <= t.advertencia) return 2;
+  return resta <= t.informativa ? 1 : 0;
 }
 
-/** El peor entre el SLA de la etapa y el cierre bancario. */
-export function calcularPlazo(o: Operacion, ahora: number): Plazo {
+/** El peor entre el plazo de la etapa y el cierre bancario. */
+export function calcularPlazo(o: Operacion, ahora: number, t: Tiempos): Plazo {
   if (!estaAbierta(o)) {
     const texto =
       o.etapa === 'pagada' && o.pago
@@ -43,10 +51,11 @@ export function calcularPlazo(o: Operacion, ahora: number): Plazo {
     return { nivel: 0, porcentaje: 100, texto, cerrada: true };
   }
   const usado = ahora - o.ini;
-  const resta = SLA.total - usado;
-  const cierre = SLA.cierreBanco - ahora;
+  const total = plazoDe(o, t);
+  const resta = total - usado;
+  const cierre = t.cierreBanco - ahora;
   const deHoy = !o.fecha || o.fecha <= HOY;
-  let nivel = nivelSla(usado);
+  let nivel = nivelSla(resta, t);
   let texto = `Quedan ${duracion(resta)}`;
   if (resta === 0) texto = 'Venció ahora';
   if (resta < 0) texto = `Vencida hace ${duracion(resta)}`;
@@ -54,11 +63,11 @@ export function calcularPlazo(o: Operacion, ahora: number): Plazo {
   if (deHoy && cierre <= 0) {
     nivel = 3;
     if (resta > 0) texto = 'Pasó el cierre bancario';
-  } else if (deHoy && cierre <= SLA.avisoCierre && nivel < 2) {
+  } else if (deHoy && cierre <= t.avisoCierre && nivel < 2) {
     nivel = 2;
     texto = `Cierre en ${duracion(cierre)}`;
   }
-  return { nivel, texto, porcentaje: Math.min(100, (usado / SLA.total) * 100), cerrada: false };
+  return { nivel, texto, porcentaje: Math.min(100, (usado / total) * 100), cerrada: false };
 }
 
 export function liquidar(o: Pick<Operacion, 'lineas'>, proveedor?: Proveedor): Liquidacion {
@@ -160,6 +169,8 @@ export function validar(d: Borrador, c: Catalogos, saldos: Record<string, number
     });
   } else if (paso === 'complemento') {
     const saldo = saldos[d.cuentaOrigen] ?? 0;
+    if (d.listas.resultado === 'posible')
+      e.listas = 'Resuelva la posible coincidencia en listas cautelares.';
     if (!d.cuentaOrigen) e.cuentaOrigen = 'Seleccione la cuenta de origen.';
     else if (saldo < liquidar(d, c.proveedores[d.proveedor]).neto)
       e.cuentaOrigen = `Saldo insuficiente: hay ${dinero(saldo)} disponibles.`;

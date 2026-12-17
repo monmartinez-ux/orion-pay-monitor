@@ -49,18 +49,37 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
 }
 .menu-lateral__nav .ant-menu {
+  padding-top: var(--orion-e2);
   border: 0;
 }
-.menu-lateral__nav .ant-menu-item {
+.menu-lateral__nav .ant-menu-item,
+.menu-lateral__nav .ant-menu-submenu-title {
   display: flex;
   align-items: center;
   padding-inline: 1.125rem !important;
   overflow: visible;
 }
-.menu-lateral__nav .ant-menu-item .ant-menu-title-content {
+.menu-lateral__nav .ant-menu-item .ant-menu-title-content,
+.menu-lateral__nav .ant-menu-submenu-title .ant-menu-title-content {
   margin-inline-start: var(--orion-e4);
+}
+/* Accesos directos: el nombre se parte en dos líneas antes que recortarse */
+.menu-lateral__nav .ant-menu-sub .ant-menu-item {
+  height: auto;
+  min-height: 2.5rem;
+  padding: var(--orion-e1) var(--orion-e3) var(--orion-e1) 2.375rem !important;
+  line-height: 1.35;
+}
+.menu-lateral__nav .ant-menu-sub .ant-menu-title-content {
+  text-overflow: clip;
+  white-space: normal;
+}
+.menu-lateral__accesos .ant-menu.ant-menu-sub {
+  background: var(--orion-marino);
 }
 .ant-layout-sider-collapsed .ant-menu-title-content {
   width: 0;

@@ -3,11 +3,13 @@
 export type UsuarioId = string;
 export type Etapa =
   'registro' | 'complemento' | 'autorizacion' | 'devuelta' | 'pagar' | 'pagada' | 'rechazada';
+export type EtapaAbierta = Exclude<Etapa, 'pagada' | 'rechazada'>;
 /** Paso que hace una persona con formulario. */
 export type Paso = 'registro' | 'complemento' | 'pagar';
 export type PasoCorregible = 'registro' | 'complemento';
-export type Permiso = 'supervisar' | 'autorizar' | 'registrar' | 'complementar' | 'pagar';
-export type Grupo = 'jefe' | 'autoriza' | 'analista' | 'tesoreria';
+export type Permiso =
+  'analizar' | 'supervisar' | 'configurar' | 'autorizar' | 'registrar' | 'complementar' | 'pagar';
+export type Grupo = 'gerencia' | 'jefe' | 'autoriza' | 'analista' | 'tesoreria';
 /** 0 a tiempo, 1 informativa, 2 advertencia, 3 crítica. */
 export type Nivel = 0 | 1 | 2 | 3;
 
@@ -17,6 +19,8 @@ export interface Usuario {
   rol: string;
   grupo: Grupo;
   permisos: Permiso[];
+  /** Ingreso anterior a este. */
+  ultimaSesion: string;
 }
 
 export interface CuentaNegocio {
@@ -36,7 +40,7 @@ export interface CuentaProveedor {
 
 export interface Negocio {
   nombre: string;
-  cliente: string;
+  nit: string;
   exigeContrato: boolean;
   cuentas: CuentaNegocio[];
   centrosCosto: string[];
@@ -90,6 +94,22 @@ export interface Pago {
   h: number;
 }
 
+export type ResultadoListas = 'pendiente' | 'limpia' | 'posible' | 'descartada' | 'confirmada';
+/** Registro de la lista que se parece al proveedor. */
+export interface Coincidencia {
+  nombre: string;
+  documento: string;
+  lista: string;
+  porcentaje: number;
+  motivo: string;
+}
+export interface ConsultaListas {
+  resultado: ResultadoListas;
+  h: number | null;
+  coincidencia: Coincidencia | null;
+  resolucion: { u: UsuarioId; h: number; texto: string } | null;
+}
+
 export interface Operacion {
   id: string;
   negocio: string;
@@ -120,6 +140,8 @@ export interface Operacion {
   firmas: Firma[];
   motivo: string;
   pago: Pago | null;
+  /** Consulta del proveedor en listas cautelares. */
+  listas: ConsultaListas;
   quien: Record<PasoCorregible, UsuarioId | null>;
   /** Alguien ya la abrió desde su última alerta: la animación se detiene. */
   vista: boolean;
@@ -152,7 +174,6 @@ export interface OperacionVista extends Operacion {
   proveedorNombre: string;
   proveedorTipo: string;
   negocioNombre: string;
-  cliente: string;
 }
 
 export interface Liquidacion {
@@ -166,8 +187,20 @@ export interface Liquidacion {
   notas: string[];
 }
 
+/** Tiempos de servicio, en minutos. */
+export interface Tiempos {
+  plazos: Record<EtapaAbierta, number>;
+  /** Minutos antes de vencer. */
+  informativa: number;
+  advertencia: number;
+  recordatorioCada: number;
+  cierreBanco: number;
+  avisoCierre: number;
+}
+
 export interface Jornada {
   ahora: number;
+  tiempos: Tiempos;
   operaciones: OperacionVista[];
 }
 
@@ -181,7 +214,6 @@ export interface Filtros {
   asig: UsuarioId;
   negocio: string;
   tipo: string;
-  cliente: string;
 }
 export interface ConsultaOperaciones {
   filtros: Filtros;
